@@ -41,16 +41,39 @@ metadata <- read.csv("data/GSE162698_metadata.csv") %>%
 
 
 # ---- Validate alignment between metadata and count matrix ----
-stopifnot(all(rownames(metadata) == colnames(data)))
+stopifnot(
+  identical(rownames(metadata), colnames(data)),
+  !anyDuplicated(rownames(metadata)),
+  !anyDuplicated(rownames(data))
+)
 
 
 # ---- Create DESeq2 object ----
 metadata$Donor <- factor(metadata$Donor)
-metadata$Polarization <- factor(metadata$Polarization)
+metadata$Polarization <- relevel(
+  factor(metadata$Polarization),
+  ref = "M0"
+)
+
+sample_table <- with(
+  metadata,
+  table(Donor, Polarization)
+)
+
+print(sample_table)
+
+stopifnot(
+  !anyNA(metadata$Donor),
+  !anyNA(metadata$Polarization),
+  nrow(sample_table) == 3L,
+  ncol(sample_table) == 5L,
+  "M1" %in% colnames(sample_table),
+  all(sample_table == 1L)
+)
 
 dds <- DESeqDataSetFromMatrix(
   countData = data,
   colData = metadata,
-  design = ~ Polarization 
+  design = ~ Donor + Polarization
 )
 
