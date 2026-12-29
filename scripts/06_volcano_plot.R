@@ -26,47 +26,36 @@ library(ragg)
 
 ## Ensuring log2FC and Padj are numeric
 
-deseq_volcano <- as.data.frame(deseq_tbl)
-deseq_volcano$log2FoldChange <- as.numeric(deseq_tbl$log2FoldChange)
-deseq_volcano$padj <- as.numeric(deseq_volcano$padj)
+deseq_volcano <- deseq_tbl %>%
+  filter(is.finite(padj)) %>%
+  mutate(
+    diffexpressed = case_when(
+      selected & log2FoldChange > 0 ~ "Upregulated in M1",
+      selected & log2FoldChange < 0 ~ "Downregulated in M1",
+      TRUE ~ "No significant change"
+    )
+  )
 
-## Differential expression labels (M1 vs M0)
+label_df <- deseq_volcano %>%
+  filter(selected) %>%
+  group_by(diffexpressed) %>%
+  filter(
+    min_rank(desc(abs(log2FC_shrunk))) <= 2 |
+    padj == min(padj) |
+    SYMBOL_clean %in% c("CXCL10", "FABP3", "IRF4")
+  ) %>%
+  ungroup()
 
-deseq_volcano$diffexpressed <- "No significant change"
-deseq_volcano$diffexpressed[deseq_volcano$log2FoldChange >=  1 & deseq_volcano$padj <= 0.01] <- "Upregulated in M1"
-deseq_volcano$diffexpressed[deseq_volcano$log2FoldChange <= -1 & deseq_volcano$padj <= 0.01] <- "Downregulated in M1"
-
-deseq_volcano$diffexpressed <- factor(
-  deseq_volcano$diffexpressed,
-  levels = c("Upregulated in M1", "No significant change", "Downregulated in M1")
-)
-
-
-## Pick TOP 10 up- and TOP 10 downregulated (among significant ones)
-
-top_up <- deseq_volcano %>%
-  filter(!is.na(padj), padj <= 0.01, log2FoldChange >= 1) %>%
-  arrange(desc(log2FoldChange)) %>%
-  slice_head(n = 10)
-
-top_down <- deseq_volcano %>%
-  filter(!is.na(padj), padj <= 0.01, log2FoldChange <= -1) %>%
-  arrange(log2FoldChange) %>%
-  slice_head(n = 10)
-
-top_labels <- c(top_up$SYMBOL_clean, top_down$SYMBOL_clean)
-
-deseq_volcano$delabel <- ifelse(deseq_volcano$SYMBOL_clean %in% top_labels, deseq_volcano$SYMBOL_clean, NA)
-
-deseq_volcano <- deseq_volcano %>% filter(!is.na(padj))
-
-label_df <- subset(deseq_volcano, !is.na(delabel))
+edge <- max(abs(deseq_volcano$log2FC_shrunk)) + 2
 
 # ============================================================
 # Volcano plot
 # ============================================================
 
-volcano_plot <- ggplot(deseq_volcano, aes(x = log2FoldChange, y = -log10(padj), label = delabel)) +
+volcano_plot <- ggplot(
+  deseq_volcano,
+  aes(x = log2FC_shrunk, y = -log10(padj))
+) +
   geom_point(size = 2.5, shape = 21, color = "black", fill = NA) +
   geom_point(data = subset(deseq_volcano, diffexpressed == "Upregulated in M1"),
              size = 2.5, shape = 21, color = "black", fill = "#FF3333") +
@@ -75,12 +64,14 @@ volcano_plot <- ggplot(deseq_volcano, aes(x = log2FoldChange, y = -log10(padj), 
   geom_point(data = subset(deseq_volcano, diffexpressed == "No significant change"),
              size = 2.5, shape = 21, color = "black", fill = "grey50") +
   theme_classic() +
-  geom_vline(xintercept = c(-1, 1), linetype = "dotted", color = "black", linewidth = 1) +
-  geom_hline(yintercept = 2, linetype = "dotted", color = "black", linewidth = 1) +
+  geom_vline(xintercept = 0, linetype = "dotted",
+           color = "black", linewidth = 1) +
+  geom_hline(yintercept = -log10(padj_cutoff),
+           linetype = "dotted", color = "black", linewidth = 1) +
   ggrepel::geom_label_repel(
     data = label_df,
     aes(
-      label = delabel,
+      label = SYMBOL_clean,
       fill  = ifelse(log2FoldChange > 0, "up", "down")
     ),
     color = "black",
@@ -93,10 +84,9 @@ volcano_plot <- ggplot(deseq_volcano, aes(x = log2FoldChange, y = -log10(padj), 
     size = 6,
     fontface = "bold.italic",
     direction = "y",
-    nudge_x = ifelse(label_df$log2FoldChange > 0,
-                     18.5 - label_df$log2FoldChange,
-                     -18.5 - label_df$log2FoldChange),
-    ylim = c(2, 100),
+    nudge_x = sign(label_df$log2FC_shrunk) * edge -
+      label_df$log2FC_shrunk,
+    seed = 98,
     segment.curvature = 0,
     segment.angle = 90
   ) +
@@ -107,12 +97,18 @@ volcano_plot <- ggplot(deseq_volcano, aes(x = log2FoldChange, y = -log10(padj), 
     ),
     guide = "none"
   ) +
-  scale_x_continuous(limits = c(-19, 19), breaks = seq(-15, 15, by = 3)) +
-  scale_y_continuous(limits = c(0, 94), breaks = seq(0, 60, by = 10)) +
+  scale_x_continuous(
+  limits = c(-edge, edge),
+  breaks = scales::breaks_width(5),
+  expand = expansion(mult = 0.1)
+) +
+  scale_y_continuous(
+  breaks = scales::breaks_width(10)
+) +
   labs(
-    x = expression("Log"[2]*"FC"),
+    x = "log\u2082 fold change (M1 vs. M0)",
     y = expression("-log"[10]*"(P"[adj]*")"),
-    title = "Differential expression in M1 with respect to M0") +
+    title = "Differential gene expression in M1 vs. M0 macrophages") +
   theme(
     axis.title = element_text(size = 24, face = "bold", color ="black"),
     axis.text = element_text(size = 28, color = "black"),
