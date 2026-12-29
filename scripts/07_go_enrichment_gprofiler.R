@@ -1,5 +1,5 @@
 # ============================================================
-# 06_go_enrichment_gprofiler.R
+# 07_go_enrichment_gprofiler.R
 # Purpose:
 #   - Perform GO enrichment (BP/MF/CC) using g:Profiler (gprofiler2)
 #   - Use significant DE genes as query + all tested genes as background
