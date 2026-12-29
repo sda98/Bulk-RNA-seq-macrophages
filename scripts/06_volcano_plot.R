@@ -1,5 +1,5 @@
 # ============================================================
-# 05_volcano_plot.R
+# 06_volcano_plot.R
 # Purpose:
 #   - Build volcano plot for DESeq2 results (M1 vs M0) with labeled top 10 up- and top 10 downregulated genes
 #
