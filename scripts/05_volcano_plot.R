@@ -108,7 +108,7 @@ volcano_plot <- ggplot(deseq_volcano, aes(x = log2FoldChange, y = -log10(padj), 
     guide = "none"
   ) +
   scale_x_continuous(limits = c(-19, 19), breaks = seq(-15, 15, by = 3)) +
-  scale_y_continuous(limits = c(0, 63), breaks = seq(0, 60, by = 10)) +
+  scale_y_continuous(limits = c(0, 94), breaks = seq(0, 60, by = 10)) +
   labs(
     x = expression("Log"[2]*"FC"),
     y = expression("-log"[10]*"(P"[adj]*")"),
