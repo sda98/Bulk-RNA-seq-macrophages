@@ -1,5 +1,5 @@
 # ============================================================
-# 04b_donor_consistency.R
+# 05_donor_consistency.R
 # Compare M1 with M0 within each donor in GSE162698.
 # Run from the project root after scripts 01, 03 and 04.
 # The repeated axes use ggplot2 3.5.0 or later, as in script 02.
