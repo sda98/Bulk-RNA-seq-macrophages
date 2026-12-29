@@ -60,18 +60,36 @@ dev.off()
 
 # Extracting the results
 
-DESeq_results <- results(dds_results, contrast = c("Polarization", "M1", "M0"), alpha = 0.01, lfcThreshold = 1)
+padj_cutoff <- 0.01
+
+m1_vs_m0 <- function(fit) {
+
+  results(
+    fit,
+    contrast = c("Polarization", "M1", "M0"),
+    alpha = padj_cutoff,
+    lfcThreshold = 1,
+    altHypothesis = "greaterAbs"
+  )
+
+}
+
+DESeq_results <- m1_vs_m0(dds_results)
 
 #MA plot and Log Shrinkage
 
 png("results/MA_plot_unshrunk.png", width = 8, height = 7, units = "in", res = 600)
-plotMA(DESeq_results, ylim = c(-15,15))
+plotMA(DESeq_results, ylim = c(-15,15), alpha = padj_cutoff)
 dev.off()
 
-DESeq_results <- lfcShrink(dds_results, contrast = c("Polarization", "M1", "M0"), res=DESeq_results, type = 'ashr')
+DESeq_shrunk <- lfcShrink(
+  dds_results,
+  res = DESeq_results,
+  type = "ashr"
+)
 
 png("results/MA_plot_shrunk.png", width = 8, height = 7, units = "in", res = 600)
-plotMA(DESeq_results, ylim = c(-15,15))
+plotMA(DESeq_shrunk, ylim = c(-15,15), alpha = padj_cutoff)
 dev.off()
 
 # ============================================================
@@ -84,6 +102,12 @@ dev.off()
 
 res_tbl <- as.data.frame(DESeq_results) %>%
   rownames_to_column("gene_id")
+stopifnot(
+  identical(res_tbl$gene_id, rownames(DESeq_shrunk))
+)
+res_tbl$log2FC_shrunk <- DESeq_shrunk$log2FoldChange
+res_tbl$selected <- is.finite(res_tbl$padj) &
+  res_tbl$padj <= padj_cutoff
 
 ## Detect ID type from result rownames
 
@@ -125,9 +149,12 @@ deseq_tbl <- res_tbl %>%
   mutate(SYMBOL_clean = if_else(!is.na(SYMBOL) & SYMBOL != "", SYMBOL, gene_id)) %>%
   dplyr::select(
     gene_id, ENSEMBL, SYMBOL, GENENAME, SYMBOL_clean,
-    baseMean, log2FoldChange, lfcSE, pvalue, padj
-  )
+    baseMean, log2FoldChange, lfcSE, log2FC_shrunk,
+    pvalue, padj, selected
+)
 
-nrow(deseq_tbl) == nrow(res_tbl)
+stopifnot(
+  identical(deseq_tbl$gene_id, res_tbl$gene_id)
+)
 
 readr::write_csv(deseq_tbl, "results/DESeq2_results_annotated.csv")
