@@ -1,307 +1,203 @@
-# ============================================================
-# 02_pca_analysis.R
-# Purpose:
-#   - VST transform
-#   - Create PCA plots (PC1 vs PC2, PC3 vs PC4) with custom legend panel
-#   - Extract and annotate PC loadings + plot top absolute loadings for 4 principal components
+# ============================================================================
+# 02 | Which samples have similar gene expression profiles?
 #
-# Inputs (expected to already exist in environment):
-#   - dds      (Created in 01_load_data_create_dds.R)
-#   - metadata (Created in 01_load_data_create_dds.R)
+# Inputs
+#   01 supplies dds, metadata and gene_info.
 #
-# Outputs (written to working directory):
-#   - PC1_vs_PC2.png (PC1 vs PC2 plot)
-#   - PC3_vs_PC4.png (PC3 vs PC4 plot)
-#   - PC_loadings.csv (PC loadings table)
-#   - PC_loadings.png (Top 10 PC absolute loadings per PC bar plot)
-# ============================================================
+# Main objects in R
+#   pca_data gives the position of each sample on PC1 through PC4.
+#   pc_variance gives the percentage of variance explained by each component.
+#   load_wide holds the signed weights for the 500 genes used in the PCA.
+#
+# Files written
+#   results/PC1_vs_PC2.png
+#   results/PC3_vs_PC4.png
+#   results/PC_loadings.csv
+#   results/PC_loadings.png
+# ============================================================================
 
-
-# ---- Libraries ----
 library(DESeq2)
-library(ggplot2)
 library(dplyr)
-library(tidyr)
+library(ggplot2)
 library(patchwork)
-library(matrixStats)
-library(org.Hs.eg.db)
-library(AnnotationDbi)
 library(tidytext)
-library(readr)
-library(ragg)
-library(grid)
+library(tidyr)
 
-# ---- VST transform ----
+# ---- Compare all 15 samples ----
 
-## Variance Stabilization of counts
+# Principal component analysis (PCA) summarizes expression across many genes.
+# Stabilize variation across count levels without using the condition labels.
+# The 500 most variable genes are only for this overview. Script 04 uses all genes.
 vsd <- vst(dds, blind = TRUE)
 
+# Rank genes by how much their transformed expression varies across samples.
+gene_variance <- matrixStats::rowVars(assay(vsd))
+top_rows <- order(gene_variance, decreasing = TRUE)[1:500]
 
-# ---- Principal Component Analysis ----
+# Counts start with genes in rows. Transpose so PCA compares samples in rows.
+# Center each gene without scaling every gene to unit variance.
+pca <- prcomp(t(assay(vsd)[top_rows, ]), center = TRUE, scale. = FALSE)
 
-## Preparing data
-ntop <- 500
-rv <- matrixStats::rowVars(assay(vsd))
-top_idx <- order(rv, decreasing = TRUE)[seq_len(min(ntop, length(rv)))]
+# Convert the variance of each principal component to a percentage.
+pc_variance <- 100 * pca$sdev^2 / sum(pca$sdev^2)
 
-pca <- prcomp(t(assay(vsd)[top_idx, ]), center = TRUE, scale. = FALSE)
+stopifnot(identical(rownames(pca$x), rownames(metadata)))
+pca_data <- data.frame(Sample = rownames(pca$x), pca$x[, 1:4], metadata)
 
-pca_data <- data.frame(
-  Sample = rownames(pca$x),
-  PC1 = pca$x[, 1],
-  PC2 = pca$x[, 2],
-  PC3 = pca$x[, 3],
-  PC4 = pca$x[, 4]
+# ---- Use the same condition colors and donor shapes in both plots ----
+
+pca_colors <- c(
+  "M0" = "red",
+  "M1" = "blue",
+  "M2 (IL10)" = "purple",
+  "M2 (IL4)" = "darkgreen",
+  "TAM-like" = "gold"
+)
+pca_donor_shapes <- c("1" = 21, "2" = 22, "3" = 24)
+
+# Use one point layer for the data and the legend so the borders match.
+pca_markers <- geom_point(
+  aes(shape = Donor, fill = Polarization),
+  size = 5.5, stroke = 0.5, color = "black", alpha = 0.7
 )
 
-pca_data <- cbind(pca_data, metadata[rownames(pca$x), , drop = FALSE])
-
-pc_variance <- (pca$sdev^2) / sum(pca$sdev^2) * 100
-
-
-## Plot settings (colors / shapes) 
-pol_cols <- c("M0"="red",
-              "M1"="blue",
-              "M2 (IL10)"="purple",
-              "M2 (IL4)"="darkgreen",
-              "TAM-like"= "gold")
-
-
-don_shapes <- c(21, 22, 24)
-
-pca_data$Polarization <- factor(pca_data$Polarization, levels = names(pol_cols))
-
-pca_data$Donor <- factor(pca_data$Donor)  
-
-paired <- subset(
-  pca_data,
-  Polarization %in% c("M0", "M1")
-)
-
-other <- subset(
-  pca_data,
-  !Polarization %in% c("M0", "M1")
-)
-
-# ============================================================
-# PCA: PC1 vs PC2
-# ============================================================
-
-## Creating the main plot
-p <- ggplot(pca_data, aes(x = PC1, y = PC2)) +
-  geom_point(
-    aes(shape = Donor, fill = Polarization),
-    stroke = 0.5, size = 5.5,
-    color = "black", alpha = 0.7
-  ) +
-  scale_fill_manual(values = pol_cols) +
-  scale_shape_manual(values = don_shapes) +
-  scale_x_continuous(
-    breaks = scales::breaks_pretty(n = 6)
-  ) +
-  scale_y_continuous(
-    breaks = scales::breaks_pretty(n = 5)
-  ) +
-  labs(
-    x = paste0("PC1: ", formatC(pc_variance[1], format = "f", digits = 1), "%"),
-    y = paste0("PC2: ", formatC(pc_variance[2], format = "f", digits = 1), "%")
-  ) +
-  theme_classic() +
-  theme(
-    axis.text = element_text(size = 22, color = "black"),
-    axis.title.y = element_text(size = 22, face = "bold"),
-    axis.title.x.bottom = element_text(size = 22, face = "bold",
-                                       margin = margin(t = 15, unit = "pt")),
-    legend.position = "none"
-  ) +
-  coord_fixed(ratio = 1)
-
-## Creating the legend
-donor_levels <- levels(pca_data$Donor)
-donor_nums <- setNames(as.character(seq_along(donor_levels)), donor_levels)
-
+# Show every combination of donor and condition in a compact legend.
 legend_df <- expand.grid(
-  Donor = donor_levels,
-  Polarization = levels(pca_data$Polarization),
-  KEEP.OUT.ATTRS = FALSE
+  Donor = levels(pca_data$Donor),
+  Polarization = levels(pca_data$Polarization)
 )
 
-legend_panel <- ggplot(legend_df, aes(x = Donor, y = Polarization, shape = Donor, fill = Polarization)) +
-  geom_point(size = 6, stroke = 0.5, color = "black", alpha = 0.7) + 
-  scale_fill_manual(values = pol_cols) + 
-  scale_shape_manual(values = don_shapes) + 
-  scale_x_discrete(position = "top", labels = donor_nums) +
-  labs(x = "Donor", y = NULL) + 
-  theme_minimal() + 
-  theme(panel.grid = element_blank(), 
-        axis.text.x.top = element_text(size = 21, color = "black",
-                                       margin = margin(b = -2, unit = "pt")), 
-        axis.text.y = element_text(size = 15, color = "black"),
-        axis.title.x.top = element_text(size = 18, color = "black", face = "bold",
-                                        margin = margin(b = 8, unit = "pt")),
-        legend.position = "none")
-
-
-## Final plot
-PC1_vs_PC2 <- (p | legend_panel + plot_layout(heights = c(1, 2))) +
-  plot_layout(widths = c(6, 1))
-PC1_vs_PC2
-
-ggsave("results/PC1_vs_PC2.png", plot = PC1_vs_PC2,
-       width = 8, height = 7, units = "in", dpi = 600, device = ragg::agg_png)
-
-
-# ============================================================
-# PCA: PC3 vs PC4
-# ============================================================
-
-
-## Creating the main plot
-p_2 <- ggplot(pca_data, aes(x = PC3, y = PC4)) +
- geom_point(
-    aes(shape = Donor, fill = Polarization),
-    stroke = 0.5, size = 5.5,
-    color = "black", alpha = 0.7
-  ) +
-  scale_fill_manual(values = pol_cols) +
-  scale_shape_manual(values = don_shapes) +
-  scale_x_continuous(
-    breaks = scales::breaks_pretty(n = 6)
-  ) +
-  scale_y_continuous(
-    breaks = scales::breaks_pretty(n = 5)
-  ) +
-  labs(
-    x = paste0("PC3: ", formatC(pc_variance[3], format = "f", digits = 1), "%"),
-    y = paste0("PC4: ", formatC(pc_variance[4], format = "f", digits = 1), "%")
-  ) +
-  theme_classic() +
+legend_panel <- ggplot(legend_df, aes(Donor, Polarization)) +
+  pca_markers +
+  scale_fill_manual(values = pca_colors) +
+  scale_shape_manual(values = pca_donor_shapes) +
+  scale_x_discrete(position = "top") +
+  coord_fixed(ratio = 1.5) +
+  labs(x = "Donor", y = NULL) +
+  theme_minimal(base_family = "sans") +
   theme(
-    axis.text = element_text(size = 22, color = "black"),
-    axis.title.y = element_text(size = 22, face = "bold"),
-    axis.title.x.bottom = element_text(size = 22, face = "bold",
-                                       margin = margin(t = 15, unit = "pt")),
+    panel.grid = element_blank(),
+    axis.text.x.top = element_text(
+      size = 21, color = "black", margin = margin(b = -2)
+    ),
+    axis.text.y = element_text(size = 15, color = "black"),
+    axis.title.x.top = element_text(
+      size = 18, color = "black", face = "bold", margin = margin(b = 8)
+    ),
     legend.position = "none"
-  ) +
-  coord_fixed(ratio = 1)
+  )
 
+# ---- Draw the two PCA plots ----
 
-## Final plot
-PC3_vs_PC4 <- (p_2 | legend_panel + plot_layout(heights = c(1, 2))) +
-  plot_layout(widths = c(6, 1))
-PC3_vs_PC4
+# Choose the component numbers for the horizontal and vertical axes.
+# coord_fixed() gives a unit the same length on both axes.
+plot_pc_pair <- function(x_pc, y_pc) {
+  positions <- data.frame(
+    x = pca$x[, x_pc],
+    y = pca$x[, y_pc],
+    Donor = pca_data$Donor,
+    Polarization = pca_data$Polarization
+  )
 
-ggsave("results/PC3_vs_PC4.png", plot = PC3_vs_PC4,
-       width = 8, height = 7, units = "in", dpi = 600, device = ragg::agg_png)
+  panel <- ggplot(positions, aes(x, y)) +
+    pca_markers +
+    scale_fill_manual(values = pca_colors) +
+    scale_shape_manual(values = pca_donor_shapes) +
+    scale_x_continuous(breaks = scales::breaks_pretty(n = 6)) +
+    scale_y_continuous(breaks = scales::breaks_pretty(n = 5)) +
+    labs(
+      x = sprintf("PC%d: %.1f%%", x_pc, pc_variance[x_pc]),
+      y = sprintf("PC%d: %.1f%%", y_pc, pc_variance[y_pc])
+    ) +
+    theme_classic(base_family = "sans") +
+    theme(
+      axis.text = element_text(size = 22, color = "black"),
+      axis.title.y = element_text(size = 22, face = "bold"),
+      axis.title.x = element_text(size = 22, face = "bold", margin = margin(t = 15)),
+      legend.position = "none"
+    ) +
+    coord_fixed()
 
+  # Place the donor legend to the right of the data.
+  (panel | legend_panel) + plot_layout(widths = c(6, 1))
+}
 
-# ============================================================
-# PC loadings: extraction + annotation + export
-# ============================================================
+PC1_vs_PC2 <- plot_pc_pair(1, 2)
+PC3_vs_PC4 <- plot_pc_pair(3, 4)
 
-## Extracting PC loadings:
+ggsave(
+  "results/PC1_vs_PC2.png",
+  plot = PC1_vs_PC2,
+  width = 8, height = 7, units = "in",
+  dpi = 600, device = ragg::agg_png, bg = "white"
+)
 
-### Loadings matrix (genes x PCs) 
-pca_loadings <- pca$rotation
+ggsave(
+  "results/PC3_vs_PC4.png",
+  plot = PC3_vs_PC4,
+  width = 8, height = 7, units = "in",
+  dpi = 600, device = ragg::agg_png, bg = "white"
+)
 
-gene_ids_raw <- rownames(pca_loadings)
+# ---- Save the gene weights for the first four components ----
 
-###  Detect ID type in rownames 
+# Keep signed loadings in the table. The chart ranks by magnitude, so a
+# large negative loading is just as prominent as a large positive one.
+pcs <- c("PC1", "PC2", "PC3", "PC4")
+load_wide <- as.data.frame(pca$rotation[, pcs]) %>%
+  tibble::rownames_to_column("gene_id") %>%
+  left_join(gene_info, by = "gene_id") %>%
+  dplyr::select(gene_id, ENSEMBL, SYMBOL, GENENAME, SYMBOL_clean, all_of(pcs))
 
-is_ensembl <- all(grepl("^ENSG\\d+", gene_ids_raw))
-is_numeric <- all(grepl("^\\d+$", gene_ids_raw))
+stopifnot(identical(load_wide$gene_id, rownames(pca$rotation)))
 
-keytype <- if (is_ensembl) "ENSEMBL" else if (is_numeric) "ENTREZID" else "SYMBOL"
-
-### Strip Ensembl version suffix 
-gene_key <- if (keytype == "ENSEMBL") sub("\\..*$", "", gene_ids_raw) else gene_ids_raw
-
-### Annotation table 
-key_col <- keytype
-
-anno_raw <- AnnotationDbi::select(
-  org.Hs.eg.db,
-  keys    = unique(gene_key),
-  keytype = keytype,
-  columns = unique(c(key_col, "ENTREZID", "ENSEMBL", "SYMBOL", "GENENAME"))
-) %>%
-  distinct()
-
-### Collapse 1-to-many mappings so join won't duplicate rows
-anno <- anno_raw %>%
-  group_by(.data[[key_col]]) %>%
-  summarise(
-    ENTREZID = paste(unique(na.omit(ENTREZID)), collapse = ";"),
-    ENSEMBL  = paste(unique(na.omit(ENSEMBL)),  collapse = ";"),
-    SYMBOL   = paste(unique(na.omit(SYMBOL)),   collapse = ";"),
-    GENENAME = paste(unique(na.omit(GENENAME)), collapse = ";"),
-    .groups = "drop"
-  ) %>%
-  rename(gene_key = !!key_col)
-
-### Build wide table for 4 PCs
-pcs <- intersect(c("PC1","PC2","PC3","PC4"), colnames(pca_loadings))
-stopifnot(length(pcs) > 0)
-
-load_wide <- as.data.frame(pca_loadings[, pcs, drop = FALSE]) %>%
-  mutate(
-    gene_id  = gene_ids_raw,
-    gene_key = gene_key
-  ) %>%
-  left_join(anno, by = "gene_key") %>%
-  mutate(
-    SYMBOL_clean = dplyr::if_else(!is.na(SYMBOL) & SYMBOL != "", SYMBOL, gene_id)
-  ) %>%
-  dplyr::select(gene_id, ENSEMBL, SYMBOL, GENENAME, SYMBOL_clean, starts_with("PC"))
-
-### Saving loadings table
 readr::write_csv(load_wide, "results/PC_loadings.csv")
 
+# ---- Plot the ten largest absolute weights for each component ----
 
-# ============================================================
-# PC loadings: top genes plot
-# ============================================================
-
-## TOP PC loadings bar plot
-pcs_loadings <- intersect(c("PC1","PC2","PC3","PC4"), names(load_wide))
-stopifnot(length(pcs_loadings) > 0)
-
-plot_df <- load_wide %>%
-  dplyr::select(SYMBOL_clean, all_of(pcs_loadings)) %>%
-  pivot_longer(all_of(pcs_loadings), names_to = "PC", values_to = "loading") %>%
+# Use gene ID to break ties. If a symbol repeats, show its ID too.
+top_loadings <- load_wide %>%
+  dplyr::select(gene_id, SYMBOL_clean, all_of(pcs)) %>%
+  pivot_longer(all_of(pcs), names_to = "PC", values_to = "loading") %>%
   mutate(abs_loading = abs(loading)) %>%
   group_by(PC) %>%
-  slice_max(abs_loading, n = 10, with_ties = TRUE) %>%
+  arrange(desc(abs_loading), gene_id, .by_group = TRUE) %>%
+  slice_head(n = 10) %>%
   ungroup() %>%
-  mutate(SYMBOL = reorder_within(SYMBOL_clean, abs_loading, PC))   
+  add_count(PC, SYMBOL_clean, name = "label_count") %>%
+  mutate(
+    label = if_else(label_count == 1, SYMBOL_clean, paste(SYMBOL_clean, gene_id)),
+    label = reorder_within(label, abs_loading, PC)
+  )
 
-loadings_plot <- ggplot(plot_df, aes(SYMBOL, abs_loading)) +
+loadings_plot <- ggplot(top_loadings, aes(label, abs_loading)) +
   geom_col(fill = "#4E79A7", color = "black", linewidth = 0.35, width = 0.75) +
   coord_flip() +
   facet_wrap(~PC, scales = "free_y", axes = "all_x", axis.labels = "all_x") +
   scale_x_reordered() +
   labs(
     title = "Top 10 genes by absolute loading per PC",
-    subtitle = "Ranked within each PC",
     x = "Genes",
-    y = "Absolute Loading"
+    y = "Absolute loading"
   ) +
-  theme_classic() +
+  theme_classic(base_family = "sans") +
   theme(
-    plot.title = element_text(face = "bold", hjust = 0.5, color = "black", size = 35),
-    plot.subtitle = element_text(hjust = 0.5, color = "black", size = 29),
+    plot.title.position = "plot",
+    plot.title = element_text(face = "bold", size = 30, hjust = 0.5),
     strip.background = element_blank(),
-    strip.text = element_text(face = "bold", color = "black", size = 27),
-    axis.title.x.bottom = element_text(face = "bold", color = "black", size = 28,
-                                       margin = margin(t = 8, unit = "pt")),
-    axis.title.y = element_text(face = "bold", color = "black", size = 35),
+    strip.text = element_text(face = "bold", color = "black", size = 25),
+    axis.title.x = element_text(face = "bold", size = 25, margin = margin(t = 9)),
+    axis.title.y = element_text(face = "bold", color = "black", size = 25),
     axis.text.x = element_text(color = "black", size = 18),
     axis.text.y = element_text(color = "black", face = "italic", size = 18),
     axis.line = element_line(linewidth = 0.6),
     axis.ticks = element_line(linewidth = 0.4),
-    panel.spacing = unit(0.9, "lines")
+    panel.spacing = grid::unit(0.9, "lines")
   )
 
-
-ggsave("results/PC_loadings.png", plot = loadings_plot,
-       width = 12, height = 10, units = "in", dpi = 600, device = ragg::agg_png)
+ggsave(
+  "results/PC_loadings.png",
+  plot = loadings_plot,
+  width = 12, height = 10, units = "in",
+  dpi = 600, device = ragg::agg_png, bg = "white"
+)
