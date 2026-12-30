@@ -1,13 +1,22 @@
 # ============================================================================
-# 06 | How large are the M1 vs. M0 differences and how strong is the evidence?
+# 06 | Which genes differ in expression between M1 and M0, and by how much?
 #
 # Inputs
-#   04 supplies deseq_tbl and padj_cutoff.
-#   05 supplies example_ids.
+#   deseq_tbl     Gene annotations, log2 fold changes, adjusted P values
+#                 and differential expression results from script 04.
+#   padj_cutoff   Adjusted P value cutoff of 0.01 used to identify
+#                 differentially expressed genes in script 04.
+#   example_ids   Entrez IDs for CXCL10, FABP3 and IRF4, the three genes
+#                 shown in the donor comparison in script 05.
 #
 # Main objects in R
-#   volcano_data contains genes with a finite adjusted P value.
-#   label_df contains the genes labeled in volcano_plot.
+#   volcano_data  One row per gene with a finite adjusted P value,
+#                 including genes above and below the significance cutoff.
+#   label_df      Subset of genes labeled on the volcano plot based on
+#                 their absolute shrunken log2 fold changes, adjusted
+#                 P values or inclusion in the donor comparison.
+#   volcano_plot  Scatter plot of shrunken log2 fold changes (x-axis)
+#                 against -log10 of adjusted P values (y-axis).
 #
 # Files written
 #   results/volcano_plot.png
