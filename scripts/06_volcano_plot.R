@@ -18,8 +18,9 @@ library(ggplot2)
 
 # ---- Keep genes with an adjusted P value ----
 
-# The y-axis needs a finite adjusted P. Draw gray points first so they
-# cannot cover the genes that passed the test in script 04.
+# Exclude genes with missing or infinite adjusted P values.
+# Plot non-selected genes (gray) first so selected genes (red and blue)
+# remain visible where points overlap.
 volcano_data <- deseq_tbl %>%
   filter(is.finite(padj)) %>%
   arrange(selected)
@@ -29,11 +30,17 @@ stopifnot(
   all(is.finite(volcano_data$log2FC_shrunk))
 )
 
-# ---- Choose labels by the same rules in both directions ----
+# ---- Select genes to label on the volcano plot ----
 
-# Within each direction, label the two largest absolute shrunken changes
-# and the lowest adjusted P, including ties. Also label the examples from 05.
-# A gene selected by two rules still gets only one label.
+# Apply the following criteria separately to genes with higher and lower
+# expression in M1 relative to M0.
+#
+# Label the two genes with the largest absolute shrunken log2 fold changes
+# and the gene with the smallest adjusted P value in each group.
+# Include all genes tied for these positions.
+#
+# Also label CXCL10, FABP3 and IRF4 for comparison with the donor plot
+# in script 05. Label each gene only once.
 label_df <- volcano_data %>%
   filter(selected) %>%
   group_by(result_group) %>%
@@ -44,10 +51,18 @@ label_df <- volcano_data %>%
   ) %>%
   ungroup()
 
-# ---- Plot effect size against statistical evidence ----
+# ---- Create the volcano plot for M1 vs. M0 ----
 
-# Color indicates the direction of the original estimate. The x-axis uses
-# shrunken estimate. Zero corresponds to an estimated M1/M0 ratio of 1.
+# Each point represents one gene.
+# The x-axis shows the shrunken log2 fold change in M1 relative to M0.
+# The y-axis shows -log10 of the adjusted P value from the DESeq2 test.
+#
+# Colors follow the gene classification from script 04.
+# Red indicates higher expression in M1, blue indicates lower expression
+# and gray indicates genes that did not meet the selection criteria.
+#
+# The vertical line marks a log2 fold change of zero.
+# The horizontal line marks the adjusted P value cutoff.
 edge <- max(abs(volcano_data$log2FC_shrunk)) + 2
 label_offset <- sign(label_df$log2FC_shrunk) * edge - label_df$log2FC_shrunk
 
@@ -55,8 +70,6 @@ volcano_plot <- ggplot(volcano_data, aes(log2FC_shrunk, -log10(padj))) +
   geom_vline(xintercept = 0, linetype = "dotted", linewidth = 0.8) +
   geom_hline(yintercept = -log10(padj_cutoff), linetype = "dotted", linewidth = 0.8) +
   geom_point(aes(fill = result_group), size = 2.5, shape = 21, color = "black") +
-  # Move labels toward the outer edges and above the horizontal cutoff.
-  # Use the same rule for every label and a fixed seed for reproducibility.
   ggrepel::geom_label_repel(
     data = label_df,
     aes(
