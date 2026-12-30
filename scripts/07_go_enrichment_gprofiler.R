@@ -22,12 +22,6 @@ library(tidyr)
 library(stringr)
 library(gprofiler2)
 library(ggplot2)
-library(ggrepel)
-library(scales)
-library(patchwork)
-library(gridExtra)
-library(gtable)
-library(grid)
 library(readr)
 
 
@@ -132,15 +126,3 @@ term_table <- function(gp) {
 gp_GO <- enrich(c("GO:BP", "GO:MF", "GO:CC"))
 go_terms <- term_table(gp_GO)
 write_csv(go_terms, "results/gprofiler_GO.csv")
-
-# ============================================================
-# Assembling final figure (plot + table) 
-# ============================================================
-
-final_GO_fig <- p_pub /
-  tab_grob +
-  plot_layout(heights = c(2.7, 1.85))
-
-final_GO_fig
-ggsave("results/GO_enrichment_with_table.png", final_GO_fig,
-       width = 9.25, height = 10.5, units = "in", dpi = 600) 
