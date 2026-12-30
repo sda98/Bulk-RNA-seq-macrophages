@@ -1,80 +1,69 @@
-# ============================================================
-# 06_volcano_plot.R
-# Purpose:
-#   - Build volcano plot for DESeq2 results (M1 vs M0) with labeled top 10 up- and top 10 downregulated genes
+# ============================================================================
+# 06 | How large are the M1 vs. M0 differences and how strong is the evidence?
 #
-# Inputs (expected to already exist in environment):
-#   - deseq_tbl (Annotated DESeq2 output table created in 04_differential_expression_deseq2.R)
+# Inputs
+#   04 supplies deseq_tbl and padj_cutoff.
+#   05 supplies example_ids.
 #
-# Output files:
-#   - volcano_plot.png
-# ============================================================
+# Main objects in R
+#   volcano_data contains genes with a finite adjusted P value.
+#   label_df contains the genes labeled in volcano_plot.
+#
+# Files written
+#   results/volcano_plot.png
+# ============================================================================
 
-
-# ---- Libraries ----
-
-library(ggplot2)
 library(dplyr)
-library(scales)
-library(ggrepel)
-library(ragg)
+library(ggplot2)
 
+# ---- Keep genes with an adjusted P value ----
 
-# ============================================================
-# Prepare volcano plot data
-# ============================================================
-
-## Ensuring log2FC and Padj are numeric
-
-deseq_volcano <- deseq_tbl %>%
+# The y-axis needs a finite adjusted P. Draw gray points first so they
+# cannot cover the genes that passed the test in script 04.
+volcano_data <- deseq_tbl %>%
   filter(is.finite(padj)) %>%
-  mutate(
-    diffexpressed = case_when(
-      selected & log2FoldChange > 0 ~ "Upregulated in M1",
-      selected & log2FoldChange < 0 ~ "Downregulated in M1",
-      TRUE ~ "No significant change"
-    )
-  )
+  arrange(selected)
 
-label_df <- deseq_volcano %>%
+stopifnot(
+  all(volcano_data$padj > 0),
+  all(is.finite(volcano_data$log2FC_shrunk))
+)
+
+# ---- Choose labels by the same rules in both directions ----
+
+# Within each direction, label the two largest absolute shrunken changes
+# and the lowest adjusted P, including ties. Also label the examples from 05.
+# A gene selected by two rules still gets only one label.
+label_df <- volcano_data %>%
   filter(selected) %>%
-  group_by(diffexpressed) %>%
+  group_by(result_group) %>%
   filter(
     min_rank(desc(abs(log2FC_shrunk))) <= 2 |
-    padj == min(padj) |
-    SYMBOL_clean %in% c("CXCL10", "FABP3", "IRF4")
+      padj == min(padj) |
+      gene_id %in% example_ids
   ) %>%
   ungroup()
 
-edge <- max(abs(deseq_volcano$log2FC_shrunk)) + 2
+# ---- Plot effect size against statistical evidence ----
 
-# ============================================================
-# Volcano plot
-# ============================================================
+# Color indicates the direction of the original estimate. The x-axis uses
+# shrunken estimate. Zero corresponds to an estimated M1/M0 ratio of 1.
+edge <- max(abs(volcano_data$log2FC_shrunk)) + 2
+label_offset <- sign(label_df$log2FC_shrunk) * edge - label_df$log2FC_shrunk
 
-volcano_plot <- ggplot(
-  deseq_volcano,
-  aes(x = log2FC_shrunk, y = -log10(padj))
-) +
-  geom_point(size = 2.5, shape = 21, color = "black", fill = NA) +
-  geom_point(data = subset(deseq_volcano, diffexpressed == "Upregulated in M1"),
-             size = 2.5, shape = 21, color = "black", fill = "#FF3333") +
-  geom_point(data = subset(deseq_volcano, diffexpressed == "Downregulated in M1"),
-             size = 2.5, shape = 21, color = "black", fill = "#3399FF") +
-  geom_point(data = subset(deseq_volcano, diffexpressed == "No significant change"),
-             size = 2.5, shape = 21, color = "black", fill = "grey50") +
-  theme_classic() +
-  geom_vline(xintercept = 0, linetype = "dotted",
-           color = "black", linewidth = 1) +
-  geom_hline(yintercept = -log10(padj_cutoff),
-           linetype = "dotted", color = "black", linewidth = 1) +
+volcano_plot <- ggplot(volcano_data, aes(log2FC_shrunk, -log10(padj))) +
+  geom_vline(xintercept = 0, linetype = "dotted", linewidth = 0.8) +
+  geom_hline(yintercept = -log10(padj_cutoff), linetype = "dotted", linewidth = 0.8) +
+  geom_point(aes(fill = result_group), size = 2.5, shape = 21, color = "black") +
+  # Move labels toward the outer edges and above the horizontal cutoff.
+  # Use the same rule for every label and a fixed seed for reproducibility.
   ggrepel::geom_label_repel(
     data = label_df,
     aes(
       label = SYMBOL_clean,
-      fill  = ifelse(log2FoldChange > 0, "up", "down")
+      fill = ifelse(result_group == "Higher", "up_label", "down_label")
     ),
-    color = "black",
+    color = "black", show.legend = FALSE,
     box.padding = 0.7,
     point.padding = 0,
     segment.color = "black",
@@ -84,39 +73,44 @@ volcano_plot <- ggplot(
     size = 6,
     fontface = "bold.italic",
     direction = "y",
-    nudge_x = sign(label_df$log2FC_shrunk) * edge -
-      label_df$log2FC_shrunk,
+    nudge_x = label_offset,
     seed = 98,
-    ylim = c(-log10(padj_cutoff), NA),
-    segment.curvature = 0,
-    segment.angle = 90
+    ylim = c(-log10(padj_cutoff), NA)
   ) +
   scale_fill_manual(
+    name = NULL,
     values = c(
-      "up"   = scales::alpha("lightpink", 0.7),
-      "down" = scales::alpha("lightblue", 0.7)
+      Higher = "#FF3333", Lower = "#3399FF", Other = "grey50",
+      up_label = scales::alpha("lightpink", 0.7),
+      down_label = scales::alpha("lightblue", 0.7)
     ),
-    guide = "none"
+    breaks = c("Higher", "Lower", "Other"),
+    labels = c("Higher in M1", "Lower in M1", "Did not meet cutoff")
   ) +
   scale_x_continuous(
-  limits = c(-edge, edge),
-  breaks = scales::breaks_width(5),
-  expand = expansion(mult = 0.1)
-) +
-  scale_y_continuous(
-  breaks = scales::breaks_width(10)
-) +
+    limits = c(-edge, edge),
+    breaks = scales::breaks_width(5),
+    expand = expansion(mult = 0.1)
+  ) +
+  scale_y_continuous(breaks = scales::breaks_width(10)) +
   labs(
-    x = "log\u2082 fold change (M1 vs. M0)",
-    y = expression("-log"[10]*"(P"[adj]*")"),
-    title = "Differential gene expression in M1 vs. M0") +
+    title = "Differential gene expression in M1 vs. M0",
+    x = "Shrunken log\u2082 fold change (M1 vs. M0)",
+    y = expression(-log[10](italic(P)[adj]))
+  ) +
+  theme_classic(base_family = "sans") +
   theme(
-    axis.title = element_text(size = 24, face = "bold", color ="black"),
-    axis.text = element_text(size = 28, color = "black"),
-    legend.position = "none",
-    plot.title = element_text(face = "bold", hjust = 0.5, color = "black", size = 32, 
-                              margin = margin(b = 40, unit = "pt"))
+    axis.title = element_text(size = 23, face = "bold", color = "black"),
+    axis.text = element_text(size = 22, color = "black"),
+    legend.position = "top",
+    legend.text = element_text(size = 18, color = "black"),
+    plot.title.position = "plot",
+    plot.title = element_text(face = "bold", size = 30, hjust = 0.5)
   )
 
-ggsave("results/volcano_plot.png", plot = volcano_plot,
-       width = 12, height = 10, units = "in", dpi = 600, device = ragg::agg_png)
+ggsave(
+  "results/volcano_plot.png",
+  plot = volcano_plot,
+  width = 12, height = 10, units = "in",
+  dpi = 600, device = ragg::agg_png, bg = "white"
+)
