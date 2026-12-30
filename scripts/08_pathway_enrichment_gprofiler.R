@@ -1,17 +1,32 @@
-
 # ============================================================================
-# 08 | Which pathways are enriched and which genes belong to them?
+# 08 | Which pathways are enriched in the Higher and Lower gene lists?
 #
-# Inputs
-#   04 supplies deseq_tbl.
-#   07 supplies one_to_one, queries, bg_genes, version_info, term_cutoff,
-#   gp_GO, go_terms and the functions enrich() and term_table().
-#   An internet connection is needed to query g:Profiler.
+# Higher and Lower refer to gene expression in M1 relative to M0.
+# For each enriched pathway, report which genes in the list belong to
+# that pathway and how much their expression differs between M1 and M0.
+#
+#   deseq_tbl     Entrez IDs, gene symbols, original and shrunken log2 fold
+#                 changes for M1 vs. M0 and adjusted P values for each gene.
+#   queries       Ensembl IDs for the Higher and Lower lists.
+#   bg_genes      Ensembl IDs from all three groups (Higher, Lower and
+#                 Other) used as the background for both comparisons.
+#   one_to_one    Entrez ID, Ensembl ID and group for each gene with a
+#                 unique match between the two ID systems.
+#   term_cutoff   Maximum g:SCS-adjusted P value for a term (0.001).
+#   version_info  Database release used by g:Profiler.
+#   gp_GO         Full Gene Ontology (GO) results from g:Profiler.
+#   go_terms      Table of enriched GO terms used for the GO figure.
+#   enrich()      Tests each gene list against the same background.
+#   term_table()  Checks the results and returns one row per term and list.
+#   This script requires an internet connection to query g:Profiler.
 #
 # Main objects in R
-#   pathway_terms keeps all returned rows. pathways excludes catalogue IDs.
-#   pathway_genes lists each matching gene and its expression results.
-#   plot_terms() draws the Gene Ontology and pathway figures.
+#   pathway_terms  All terms g:Profiler returns for KEGG, Reactome and
+#                  WikiPathways, including entries for entire databases.
+#   pathways       Individual pathways used for the gene table and figure.
+#   pathway_genes  One row per gene and pathway. A gene that belongs to
+#                  three enriched pathways appears in three rows.
+#   plot_terms()   Draws the GO and pathway figures using fold enrichment.
 #
 # Files written
 #   results/gprofiler_pathways.csv
@@ -25,37 +40,44 @@ library(dplyr)
 library(ggplot2)
 library(tidyr)
 
-# ---- Test pathways with the same gene lists and settings as in 07 ----
+# ---- Test the Higher and Lower gene lists for pathway enrichment ----
 
-# REAC is Reactome and WP is WikiPathways.
+# For each pathway, g:Profiler tests whether more genes in the list belong
+# to that pathway than expected in a random sample of the same size from
+# the background. The p_value column gives the adjusted P value per pathway.
+# REAC refers to Reactome and WP to WikiPathways.
 gp_pathway <- enrich(c("KEGG", "REAC", "WP"))
 pathway_terms <- term_table(gp_pathway)
 
 readr::write_csv(pathway_terms, "results/gprofiler_pathways.csv")
 
-# Keep both full responses together with the database release information.
+# Save the full GO and pathway results with the database release so they
+# can be inspected later without repeating the online searches.
 saveRDS(
   list(versions = version_info, GO = gp_GO, pathways = gp_pathway),
   "results/gprofiler_run.rds"
 )
 
-# The two catalogue IDs describe entire databases. Keep them in the
-# downloaded results and exclude them from the pathway figure and gene table.
+# KEGG:00000 and WP:000000 each represent an entire database. Keep these
+# entries in the CSV above and use individual pathways for the gene table
+# and pathway figure.
 pathways <- pathway_terms %>%
   filter(!term_id %in% c("KEGG:00000", "WP:000000"))
 
-# ---- Identify the genes that contribute to each pathway ----
+# ---- Match genes in each enriched pathway to their DESeq2 results ----
 
-# Use Ensembl ID and direction to recover the correct Entrez ID.
-# Each Entrez ID leads back to one row of the expression results.
+# g:Profiler identifies genes by Ensembl ID. The DESeq2 table uses Entrez IDs.
 gene_lookup <- one_to_one %>%
   dplyr::select(gene_id, ensembl, direction)
 
 gene_stats <- deseq_tbl %>%
   dplyr::select(gene_id, SYMBOL, log2FoldChange, log2FC_shrunk, padj)
 
-# The service lists matching IDs in a single cell separated by commas.
-# Expanding the list gives one row for each gene in each retained pathway.
+# The intersection column lists the Ensembl IDs shared by a pathway and
+# the Higher or Lower list. Give each ID its own row with the pathway name.
+# Match the Ensembl ID and list to the corresponding Entrez ID. Use it to
+# add the gene symbol, both log2 fold changes and the adjusted P value
+# (padj) from the M1 vs. M0 test for that gene.
 pathway_genes <- pathways %>%
   dplyr::select(query, source, term_id, term_name, ensembl = intersection) %>%
   separate_rows(ensembl, sep = ",") %>%
@@ -63,14 +85,18 @@ pathway_genes <- pathways %>%
   left_join(gene_stats, by = "gene_id") %>%
   arrange(query, term_id, padj)
 
-# ---- Check the number of matching genes for every pathway ----
+# ---- Verify the number of genes in each pathway for each list ----
 
+# Count the rows for each pathway within each gene list. This count should
+# equal the number of matching genes reported by g:Profiler (intersection_size).
 membership_counts <- pathway_genes %>%
   dplyr::count(query, term_id, name = "observed")
 
 membership_check <- pathways %>%
   left_join(membership_counts, by = c("query", "term_id"))
 
+# Each gene must have an Entrez ID and an adjusted P value and appear
+# only once per pathway within each list.
 stopifnot(
   !anyNA(pathway_genes$gene_id),
   !anyNA(pathway_genes$padj),
@@ -84,11 +110,10 @@ message("Retained pathway terms by direction")
 print(table(factor(pathways$query, levels = names(queries))))
 message("Gene and pathway matches = ", nrow(pathway_genes))
 
-# ---- Rank terms by adjusted P and plot their fold enrichment ----
+# ---- Plot fold enrichment for GO terms and pathways ----
 
-# Draw up to six terms per direction. The full tables keep every result.
-# Expected matches = list size times the fraction of the background in a term.
-# A fold enrichment of 3 means three times as many matches as expected.
+# For each list, show up to six terms with the smallest adjusted P values
+# across all databases in that figure. Break ties by term ID.
 plot_terms <- function(terms, title, file) {
   plot_data <- terms %>%
     group_by(query) %>%
@@ -96,7 +121,11 @@ plot_terms <- function(terms, title, file) {
     slice_head(n = 6) %>%
     ungroup() %>%
     mutate(
+      # If 5% of background genes share a term, a random list of 100
+      # genes would contain five matches on average.
       expected = query_size * term_size / effective_domain_size,
+      # In this example, 15 observed matches divided by five expected
+      # matches gives a fold enrichment of 3.
       fold = intersection_size / expected,
       database = case_when(
         source == "REAC" ~ "Reactome",
@@ -104,16 +133,18 @@ plot_terms <- function(terms, title, file) {
         TRUE ~ source
       ),
       label = paste0(term_name, " (", database, ")"),
+      # Label each dot with the number of matches and the total list size.
       hits = paste0(intersection_size, "/", query_size),
       row = rev(seq_len(n()))
     )
 
-  # Report an empty response explicitly. An empty panel alone is ambiguous.
+  # If neither list has results, flag the empty response in the figure.
   if (nrow(plot_data) == 0) {
     term_plot <- ggplot() +
       theme_void() +
       labs(title = title, subtitle = "No terms returned. Check the service response.")
   } else {
+    # If only one list has results, identify the other list in the caption.
     missing_group <- setdiff(names(queries), plot_data$query)
     note <- NULL
 
@@ -124,8 +155,8 @@ plot_terms <- function(terms, title, file) {
       )
     }
 
-    # The dotted line marks the expected overlap. Each dot shows the
-    # observed overlap divided by that expectation for one term.
+    # The dotted line at 1 marks equal observed and expected counts.
+    # Each dot shows their ratio for one term in one gene list.
     term_plot <- ggplot(plot_data, aes(fold, row)) +
       geom_vline(xintercept = 1, linetype = "dotted", linewidth = 0.7) +
       geom_segment(aes(x = 1, xend = fold, yend = row), color = "grey70") +
@@ -169,7 +200,6 @@ plot_terms <- function(terms, title, file) {
       )
   }
 
-  # Increase the image height when more rows need space.
   ggsave(
     file,
     plot = term_plot,
@@ -178,7 +208,7 @@ plot_terms <- function(terms, title, file) {
   )
 }
 
-# ---- Save both enrichment figures ----
+# ---- Save separate figures for Gene Ontology terms and pathways ----
 
 plot_terms(
   go_terms,
