@@ -52,7 +52,6 @@ stopifnot(identical(rownames(DESeq_results), rownames(DESeq_shrunk)))
 # ---- Select genes once for scripts 05 through 08 ----
 
 # Genes need a finite adjusted P value at or below 0.01 to pass.
-# A shrunken value of zero on an all-zero row provides no evidence of stability.
 deseq_tbl <- as.data.frame(DESeq_results) %>%
   rownames_to_column("gene_id") %>%
   mutate(
