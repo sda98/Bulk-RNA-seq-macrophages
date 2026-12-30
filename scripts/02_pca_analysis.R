@@ -107,17 +107,6 @@ p <- ggplot(pca_data, aes(x = PC1, y = PC2)) +
   scale_y_continuous(
     breaks = scales::breaks_pretty(n = 5)
   ) +
-geom_point(
-  data = other,
-  aes(shape = Donor, fill = Polarization),
-  size = 4.5, alpha = 0.4
-) +
-geom_point(
-  data = paired,
-  aes(shape = Donor, fill = Polarization),
-  stroke = 0.5, size = 5.5,
-  color = "black", alpha = 0.7
-) +
   labs(
     x = paste0("PC1: ", formatC(pc_variance[1], format = "f", digits = 1), "%"),
     y = paste0("PC2: ", formatC(pc_variance[2], format = "f", digits = 1), "%")
@@ -190,17 +179,6 @@ p_2 <- ggplot(pca_data, aes(x = PC3, y = PC4)) +
   scale_y_continuous(
     breaks = scales::breaks_pretty(n = 5)
   ) +
-geom_point(
-  data = other,
-  aes(shape = Donor, fill = Polarization),
-  size = 4.5, alpha = 0.4
-) +
-geom_point(
-  data = paired,
-  aes(shape = Donor, fill = Polarization),
-  stroke = 0.5, size = 5.5,
-  color = "black", alpha = 0.7
-) +
   labs(
     x = paste0("PC3: ", formatC(pc_variance[3], format = "f", digits = 1), "%"),
     y = paste0("PC4: ", formatC(pc_variance[4], format = "f", digits = 1), "%")
