@@ -19,7 +19,6 @@ library(tibble)
 # ---- Normalize counts across samples ----
 
 # Adjust for differences in sequencing depth and library composition.
-# Script 05 compares these counts within each donor. Script 04 uses raw counts.
 dds_sf <- estimateSizeFactors(dds)
 study_normalized_counts <- counts(dds_sf, normalized = TRUE)
 
