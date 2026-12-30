@@ -5,8 +5,6 @@
 # Use the original counts (dds), the three-donor results (deseq_tbl) and
 # the M1 vs. M0 test and adjusted P value cutoff from script 04.
 #
-# This optional analysis prints the comparisons below. It does not replace
-# the gene list or any files from the eight main scripts.
 # ============================================================================
 
 stopifnot(
