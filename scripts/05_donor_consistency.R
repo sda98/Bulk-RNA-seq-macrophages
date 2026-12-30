@@ -48,32 +48,34 @@ stopifnot(
   all(genes$log2FoldChange != 0)
 )
 
-# Use gene and sample IDs so row and column positions cannot change the pairs.
+# Extract normalized M0 and M1 counts for all selected genes.
 paired_counts <- study_normalized_counts[
   as.character(genes$gene_id), rownames(samples), drop = FALSE
 ]
+
+# Label each sample by donor and condition (e.g., D1_M0).
 colnames(paired_counts) <- pair_ids
 
 stopifnot(all(is.finite(paired_counts)), all(paired_counts >= 0))
 
-# ---- Compare each pair with the direction estimated in script 04 ----
+# ---- Compare individual donor responses with the DESeq2 estimate ----
 
-# Each row holds the two normalized counts for one gene in one donor.
-# Use the sign of the original DESeq2 estimate. No new cutoff is applied.
-# Equal counts, including two zeros, provide no direction.
+# Combine gene annotations, unshrunken log2 fold changes
+# and normalized counts into one table.
 donor_pairs <- data.frame(
   gene_id = as.character(genes$gene_id),
   gene = genes$SYMBOL_clean,
   log2FC = genes$log2FoldChange,
   paired_counts
 ) %>%
-  # D1_M0 splits into donor D1 and column M0. The .value instruction
-  # puts M0 and M1 side by side so each row is one gene in one donor.
+  # Create one row per gene and donor, with separate M0 and M1 columns.
   pivot_longer(
     cols = all_of(pair_ids),
     names_to = c("donor", ".value"),
     names_sep = "_"
   ) %>%
+  # Compare the direction of change within each donor with the
+  # overall direction estimated by DESeq2. Classify equal counts as ties.
   mutate(
     result = case_when(
       M1 == M0 ~ "Tie",
@@ -82,12 +84,13 @@ donor_pairs <- data.frame(
     )
   )
 
+# Verify that each gene has exactly one comparison per donor.
 stopifnot(all(table(donor_pairs$gene_id, donor_pairs$donor) == 1L))
 
 # ---- Summarize the three comparisons for each gene ----
 
-# The same donors contributed to the model. This describes the three pairs
-# and cannot give an independent estimate of how often other donors agree.
+# This comparison is descriptive because the same three donors
+# contributed to the DESeq2 model.
 by_gene <- donor_pairs %>%
   group_by(gene_id, gene) %>%
   summarise(
@@ -111,7 +114,7 @@ readr::write_csv(by_gene, "results/donor_consistency.csv")
 print(with(donor_pairs, table(donor, result)))
 all_three <- sum(by_gene$matches == 3)
 finding <- sprintf(
-  "%s of %s selected genes showed the same direction in all three donors",
+  "All three donors matched the model's direction for %s of %s selected genes",
   format(all_three, big.mark = ","),
   format(nrow(by_gene), big.mark = ",")
 )
@@ -119,10 +122,9 @@ message(finding, sprintf(" (%.1f%%).", 100 * all_three / nrow(by_gene)))
 
 # ---- Choose three genes to illustrate the results ----
 
-# CXCL10 illustrates higher counts and FABP3 lower counts across donors.
-# IRF4 goes in the opposite direction in one donor. The summary above
-# includes every selected gene, even those with a zero count.
-# Use Entrez IDs to identify the three genes even if symbols are duplicated.
+# CXCL10 was higher and FABP3 lower in M1 across all three donors.
+# IRF4 was higher in M1 for donors 2 and 3 but lower for donor 1.
+# Use Entrez IDs to avoid ambiguity from duplicated gene symbols.
 example_ids <- c(CXCL10 = "3627", FABP3 = "2170", IRF4 = "3662")
 examples <- donor_pairs %>%
   filter(gene_id %in% example_ids) %>%
