@@ -1,90 +1,43 @@
-# ============================================================
-# 03_normalized_counts_table.R
-# Purpose:
-#   - Estimate size factors and compute DESeq2 normalized counts
-#   - Detect gene ID type (ENSEMBL / ENTREZID / SYMBOL)
-#   - Annotate genes using org.Hs.eg.db
-#   - Export annotated normalized counts table
+# ============================================================================
+# 03 | How do counts for the same gene compare across samples?
 #
-# Inputs (expected to already exist in environment):
-#   - dds (Created in 01_load_data_create_dds.R)
+# Inputs
+#   01 supplies dds and gene_info.
 #
-# Output files:
-#   - normalized_counts_annotated.csv (Anntated table of normailized counts)
-# ============================================================
-
-
-# ---- Libraries ----
+# Main objects in R
+#   study_normalized_counts contains normalized counts for script 05.
+#   norm_counts_tbl adds gene labels to those counts.
+#
+# Files written
+#   results/normalized_counts_annotated.csv
+# ============================================================================
 
 library(DESeq2)
 library(dplyr)
 library(tibble)
-library(AnnotationDbi)
-library(org.Hs.eg.db)
-library(readr)
 
+# ---- Normalize counts across samples ----
 
-# ---- Compute DESeq2 normalized counts ----
-
-## Normalized counts table
+# Adjust for differences in sequencing depth and library composition.
+# Script 05 compares these counts within each donor. Script 04 uses raw counts.
 dds_sf <- estimateSizeFactors(dds)
-sizeFactors(dds_sf) 
 study_normalized_counts <- counts(dds_sf, normalized = TRUE)
 
+# ---- Add labels and save the counts ----
 
-# ---- Detect gene identifier type ----
-
-## Gene IDs from normalized count matrix
-gene_ids_raw <- rownames(study_normalized_counts)
-
-## Detect ID type
-is_ensembl <- all(grepl("^ENSG\\d+", gene_ids_raw))
-is_numeric <- all(grepl("^\\d+$", gene_ids_raw))
-keytype <- if (is_ensembl) "ENSEMBL" else if (is_numeric) "ENTREZID" else "SYMBOL"
-
-## Strip Ensembl version if needed
-gene_key <- if (keytype == "ENSEMBL") sub("\\..*$", "", gene_ids_raw) else gene_ids_raw
-key_col <- keytype
-
-
-# ---- Pull annotations (org.Hs.eg.db) ----
-
-## Pull annotations
-anno_raw <- AnnotationDbi::select(
-  org.Hs.eg.db,
-  keys    = unique(gene_key),
-  keytype = keytype,
-  columns = unique(c(key_col, "ENTREZID", "ENSEMBL", "SYMBOL", "GENENAME"))
-) %>%
-  distinct()
-
-## Collapse to 1 row per gene_key to prevent join duplication
-anno <- anno_raw %>%
-  group_by(.data[[key_col]]) %>%
-  summarise(
-    ENTREZID = paste(unique(na.omit(ENTREZID)), collapse = ";"),
-    ENSEMBL  = paste(unique(na.omit(ENSEMBL)),  collapse = ";"),
-    SYMBOL   = paste(unique(na.omit(SYMBOL)),   collapse = ";"),
-    GENENAME = paste(unique(na.omit(GENENAME)), collapse = ";"),
-    .groups = "drop"
-  ) %>%
-  rename(gene_key = !!key_col)
-
-
-# ---- Build annotated normalized-counts table ----
-
-## Build final normalized-counts table
+# Keep the gene order and the original sample names.
 norm_counts_tbl <- as.data.frame(study_normalized_counts) %>%
   rownames_to_column("gene_id") %>%
-  mutate(gene_key = gene_key) %>%
-  left_join(anno, by = "gene_key") %>%
-  mutate(
-    SYMBOL_clean = if_else(!is.na(SYMBOL) & SYMBOL != "", SYMBOL, gene_id)
-  ) %>%
-  dplyr::select(gene_id, ENSEMBL, SYMBOL, GENENAME, SYMBOL_clean, starts_with("GSM"))
+  left_join(gene_info, by = "gene_id") %>%
+  dplyr::select(
+    gene_id, ENSEMBL, SYMBOL, GENENAME, SYMBOL_clean,
+    all_of(colnames(study_normalized_counts))
+  )
 
-
-# ---- Sanity check + export ----
-nrow(study_normalized_counts) == nrow(norm_counts_tbl)
+stopifnot(
+  identical(norm_counts_tbl$gene_id, rownames(dds)),
+  identical(colnames(study_normalized_counts), colnames(dds)),
+  all(is.finite(study_normalized_counts))
+)
 
 readr::write_csv(norm_counts_tbl, "results/normalized_counts_annotated.csv")
