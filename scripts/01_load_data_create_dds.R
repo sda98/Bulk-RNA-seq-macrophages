@@ -6,9 +6,12 @@
 #   data/GSE162698_metadata.csv
 #
 # Main objects in R
-#   raw_counts and metadata contain the measurements and sample labels.
-#   sample_table counts samples by donor and condition.
-#   dds holds the counts and model design. gene_info holds one row per gene.
+#   raw_counts     Raw RNA-seq read counts for each gene and sample.
+#   metadata       Donor and polarization condition for each sample.
+#   sample_table   Number of samples per donor and polarization condition.
+#   dds            DESeq2 dataset containing raw counts, sample information
+#                  and the statistical model used for differential expression.
+#   gene_info      Ensembl IDs, gene symbols and gene names for each Entrez ID.
 #
 # Files written
 #   None. This step creates the results/ directory.
@@ -27,7 +30,8 @@ library(tibble)
 # https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698
 dir.create("results", showWarnings = FALSE)
 
-# Gene IDs are labels. Only the sample columns contain measurements.
+# Read Entrez gene IDs as character strings and raw read counts
+# as numeric values. Use Entrez IDs as row names.
 raw_counts <- read_tsv(
   "data/GSE162698_raw_counts_GRCh38.p13_NCBI.tsv",
   col_types = cols(GeneID = col_character(), .default = col_double())
@@ -40,8 +44,9 @@ metadata <- read.csv("data/GSE162698_metadata.csv") %>%
 
 # ---- Check sample order and counts ----
 
-# A swapped sample would attach the wrong condition to a column of counts.
-
+# Verify that sample IDs in the count matrix and metadata match
+# in both identity and order.
+# Check that gene IDs are unique and read counts are non-negative integers.
 stopifnot(
   identical(colnames(raw_counts), rownames(metadata)),
   !anyDuplicated(rownames(raw_counts)),
@@ -51,8 +56,10 @@ stopifnot(
   all(raw_counts == floor(raw_counts))
 )
 
-# ---- Confirm one sample from each donor in each condition ----
+# ---- Verify the distribution of samples across donors and conditions ----
 
+# Each of the three donors should have exactly one sample for each
+# of the five polarization conditions, giving 15 samples in total.
 conditions <- c("M0", "M1", "M2 (IL10)", "M2 (IL4)", "TAM-like")
 metadata$Donor <- factor(metadata$Donor, levels = c("1", "2", "3"))
 metadata$Polarization <- factor(metadata$Polarization, levels = conditions)
@@ -64,20 +71,26 @@ print(sample_table)
 
 stopifnot(all(sample_table == 1L))
 
-# ---- Set up the paired analysis ----
+# ---- Define the DESeq2 model for differential expression analysis ----
 
-# Each donor contributed cells to all five conditions. Account for each
-# donor's baseline expression when comparing conditions. M0 is the reference.
+# Macrophages from each donor were exposed to all five conditions.
+# Including Donor in the model accounts for differences in gene
+# expression between individuals when comparing conditions.
+#
+# M0 is the reference condition. For each gene, the model estimates
+# the log2 fold change in each of the other four conditions relative
+# to M0 across the three donors.
 dds <- DESeqDataSetFromMatrix(
   countData = raw_counts,
   colData = metadata,
   design = ~ Donor + Polarization
 )
 
-# ---- Look up gene labels once for scripts 02, 03 and 04 ----
+# ---- Annotate genes using the human annotation database org.Hs.eg.db ----
 
-# An Entrez ID can have several annotations. Keep all distinct labels
-# together so that joining them to the data never adds extra gene rows.
+# Retrieve Ensembl IDs, gene symbols and full gene names for each Entrez ID.
+# When multiple annotations exist for the same Entrez ID, combine distinct
+# values within each column using semicolons to preserve one row per gene.
 combine_labels <- function(values) {
   paste(unique(values[!is.na(values)]), collapse = ";")
 }
@@ -95,10 +108,11 @@ gene_info <- AnnotationDbi::select(
     GENENAME = combine_labels(GENENAME),
     .groups = "drop"
   ) %>%
+# Use the Entrez ID as the gene label when a gene symbol is unavailable.
   mutate(SYMBOL_clean = if_else(SYMBOL == "", gene_id, SYMBOL))
 
-# gene_id is the key used for matching. SYMBOL_clean is a display label.
-
+# Verify that the annotation table contains exactly one row
+# for every Entrez ID in the DESeq2 dataset.
 stopifnot(
   !anyDuplicated(gene_info$gene_id),
   setequal(gene_info$gene_id, rownames(dds))
