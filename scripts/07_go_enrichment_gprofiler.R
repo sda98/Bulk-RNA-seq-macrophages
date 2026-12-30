@@ -1,5 +1,5 @@
 # ============================================================================
-# 07 | Which Gene Ontology terms occur more often than expected?
+# 07 | Which Gene Ontology terms occur more often than expected by chance?
 #
 # Gene Ontology (GO) terms describe biological processes, molecular
 # functions and cellular components. For example, what fraction of genes
