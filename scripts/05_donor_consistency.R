@@ -1,34 +1,31 @@
-# ============================================================
-# 05_donor_consistency.R
-# Compare M1 with M0 within each donor in GSE162698.
-# Run from the project root after scripts 01, 03 and 04.
-# The repeated axes use ggplot2 3.5.0 or later, as in script 02.
-# https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698
+# ============================================================================
+# 05 | Did each donor show the direction of change estimated for the group?
 #
 # Inputs
-#   metadata                 Sample IDs, donors and conditions from 01
-#   study_normalized_counts  DESeq2-normalized counts from 03
-#   deseq_tbl                M1 vs M0 results and selection flag from 04
+#   01 supplies metadata.
+#   03 supplies study_normalized_counts.
+#   04 supplies deseq_tbl.
 #
-# Outputs
-#   donor_pairs and by_gene in the R session
-#   figures/macrophage_donor_comparison.png
-# ============================================================
+# Main objects in R
+#   donor_pairs holds one M0 and M1 comparison per selected gene and donor.
+#   by_gene counts matching directions, opposite directions and ties.
+#   example_ids identifies the three genes shown here and labeled in 06.
+#
+# Files written
+#   results/donor_pairs.csv
+#   results/donor_consistency.csv
+#   results/macrophage_donor_comparison.png
+# ============================================================================
 
 library(dplyr)
-library(tidyr)
 library(ggplot2)
+library(tidyr)
 
-if (!exists("metadata") || !is.data.frame(metadata) ||
-    !exists("study_normalized_counts") || !exists("deseq_tbl")) {
-  stop("Run scripts 01, 03 and 04 in the same R session before this script.")
-}
-
-
-# ---- Match each selected gene to its six M0 and M1 samples ----
+# ---- Match each selected gene to the six M0 and M1 samples ----
 
 stopifnot(
-  is.logical(deseq_tbl$selected), !anyNA(deseq_tbl$selected),
+  is.logical(deseq_tbl$selected),
+  !anyNA(deseq_tbl$selected),
   any(deseq_tbl$selected),
   !anyDuplicated(deseq_tbl$gene_id),
   !anyDuplicated(rownames(study_normalized_counts)),
@@ -41,21 +38,23 @@ samples <- samples[order(samples$Donor, samples$Polarization), ]
 
 # Require one M0 and one M1 sample per donor.
 pair_ids <- paste0("D", samples$Donor, "_", samples$Polarization)
+
 stopifnot(
   identical(pair_ids, c("D1_M0", "D1_M1", "D2_M0", "D2_M1", "D3_M0", "D3_M1")),
   !anyDuplicated(rownames(samples)),
   all(rownames(samples) %in% colnames(study_normalized_counts)),
   all(genes$gene_id %in% rownames(study_normalized_counts)),
-  all(is.finite(genes$log2FoldChange)), all(genes$log2FoldChange != 0)
+  all(is.finite(genes$log2FoldChange)),
+  all(genes$log2FoldChange != 0)
 )
 
 # Use gene and sample IDs so row and column positions cannot change the pairs.
-nc <- study_normalized_counts[
+paired_counts <- study_normalized_counts[
   as.character(genes$gene_id), rownames(samples), drop = FALSE
 ]
-colnames(nc) <- pair_ids
-stopifnot(all(is.finite(nc)), all(nc >= 0))
+colnames(paired_counts) <- pair_ids
 
+stopifnot(all(is.finite(paired_counts)), all(paired_counts >= 0))
 
 # ---- Compare each pair with the direction estimated in script 04 ----
 
@@ -66,63 +65,85 @@ donor_pairs <- data.frame(
   gene_id = as.character(genes$gene_id),
   gene = genes$SYMBOL_clean,
   log2FC = genes$log2FoldChange,
-  nc
+  paired_counts
 ) %>%
+  # D1_M0 splits into donor D1 and column M0. The .value instruction
+  # puts M0 and M1 side by side so each row is one gene in one donor.
   pivot_longer(
     cols = all_of(pair_ids),
     names_to = c("donor", ".value"),
     names_sep = "_"
   ) %>%
-  mutate(result = case_when(
-    M1 == M0 ~ "Tie",
-    sign(M1 - M0) == sign(log2FC) ~ "Match",
-    TRUE ~ "Opposite"
-  ))
+  mutate(
+    result = case_when(
+      M1 == M0 ~ "Tie",
+      sign(M1 - M0) == sign(log2FC) ~ "Match",
+      TRUE ~ "Opposite"
+    )
+  )
 
 stopifnot(all(table(donor_pairs$gene_id, donor_pairs$donor) == 1L))
 
-# The same donors contributed to the DESeq2 model. This check is descriptive.
+# ---- Summarize the three comparisons for each gene ----
+
+# The same donors contributed to the model. This describes the three pairs
+# and cannot give an independent estimate of how often other donors agree.
 by_gene <- donor_pairs %>%
-  group_by(gene_id) %>%
+  group_by(gene_id, gene) %>%
   summarise(
     matches = sum(result == "Match"),
+    opposite = sum(result == "Opposite"),
     ties = sum(result == "Tie"),
     .groups = "drop"
   )
 
-print(table(matches = by_gene$matches, ties = by_gene$ties))
-print(with(donor_pairs, table(donor, result)))
+# With three donors, every selected gene should have exactly three comparisons.
 
+stopifnot(
+  nrow(by_gene) == nrow(genes),
+  all(by_gene$matches + by_gene$opposite + by_gene$ties == 3L)
+)
+
+readr::write_csv(donor_pairs, "results/donor_pairs.csv")
+
+readr::write_csv(by_gene, "results/donor_consistency.csv")
+
+print(with(donor_pairs, table(donor, result)))
+all_three <- sum(by_gene$matches == 3)
 finding <- sprintf(
-  "%s of %s selected genes changed in the same direction in all three donors",
-  format(sum(by_gene$matches == 3), big.mark = ","),
+  "%s of %s selected genes showed the same direction in all three donors",
+  format(all_three, big.mark = ","),
   format(nrow(by_gene), big.mark = ",")
 )
-message(finding, sprintf(" (%.1f%%).", 100 * mean(by_gene$matches == 3)))
+message(finding, sprintf(" (%.1f%%).", 100 * all_three / nrow(by_gene)))
 
+# ---- Choose three genes to illustrate the results ----
 
-# ---- Show three examples of the observed patterns ----
-
+# CXCL10 illustrates higher counts and FABP3 lower counts across donors.
+# IRF4 goes in the opposite direction in one donor. The summary above
+# includes every selected gene, even those with a zero count.
 # Use Entrez IDs to identify the three genes even if symbols are duplicated.
 example_ids <- c(CXCL10 = "3627", FABP3 = "2170", IRF4 = "3662")
 examples <- donor_pairs %>%
-  dplyr::filter(gene_id %in% example_ids) %>%
+  filter(gene_id %in% example_ids) %>%
   mutate(
+    gene = names(example_ids)[match(gene_id, example_ids)],
     gene = factor(gene, levels = names(example_ids)),
     donor = sub("^D", "Donor ", donor)
   )
 
 # Only the plotted counts need to be positive for the log scale.
+
 stopifnot(
   nrow(examples) == 9L,
-  all(example_ids[as.character(examples$gene)] == examples$gene_id),
+  !anyNA(examples$gene),
   all(table(examples$gene, examples$donor) == 1L),
-  all(examples$M0 > 0), all(examples$M1 > 0)
+  all(examples$M0 > 0),
+  all(examples$M1 > 0)
 )
 
 points_df <- examples %>%
   pivot_longer(c(M0, M1), names_to = "condition", values_to = "count")
-
 
 # ---- Plot the paired measurements using the PCA colors and donor shapes ----
 
@@ -131,11 +152,16 @@ points_df <- examples %>%
 condition_colors <- c(M0 = "#FF4D4D", M1 = "#4D4DFF")
 donor_shapes <- c("Donor 1" = 21, "Donor 2" = 22, "Donor 3" = 24)
 
-p <- ggplot(examples, aes(y = donor)) +
-  geom_segment(aes(x = M0, xend = M1, yend = donor),
-               color = "grey55", linewidth = 0.8) +
-  geom_point(data = points_df, aes(x = count, fill = condition, shape = donor),
-             color = "black", stroke = 0.5, size = 5.5) +
+donor_plot <- ggplot(examples, aes(y = donor)) +
+  geom_segment(
+    aes(x = M0, xend = M1, yend = donor),
+    color = "grey55", linewidth = 0.8
+  ) +
+  geom_point(
+    data = points_df,
+    aes(x = count, fill = condition, shape = donor),
+    color = "black", stroke = 0.5, size = 5.5
+  ) +
   scale_fill_manual(
     values = condition_colors,
     labels = c(M0 = "M0 (unstimulated)", M1 = "M1 (LPS + IFN-\u03b3)")
@@ -148,7 +174,7 @@ p <- ggplot(examples, aes(y = donor)) +
     expand = expansion(mult = 0.04)
   ) +
   expand_limits(x = c(1, 1e6)) +
-  facet_wrap(~ gene, ncol = 1, axes = "all_x", axis.labels = "all_x") +
+  facet_wrap(~gene, ncol = 1, axes = "all_x", axis.labels = "all_x") +
   labs(
     title = "Gene expression in M0 and M1 macrophages",
     subtitle = finding,
@@ -158,8 +184,8 @@ p <- ggplot(examples, aes(y = donor)) +
   theme_classic(base_family = "sans") +
   theme(
     plot.title.position = "plot",
-    plot.title = element_text(face = "bold", size = 33, hjust = 0.5),
-    plot.subtitle = element_text(size = 20, hjust = 0.5),
+    plot.title = element_text(face = "bold", size = 30, hjust = 0.5),
+    plot.subtitle = element_text(size = 19, hjust = 0.5),
     legend.position = "top",
     legend.location = "plot",
     legend.text = element_text(size = 18, color = "black"),
@@ -176,8 +202,9 @@ p <- ggplot(examples, aes(y = donor)) +
     plot.margin = margin(10, 22, 10, 22)
   )
 
-dir.create("results", showWarnings = FALSE, recursive = TRUE)
-
-ggsave("results/macrophage_donor_comparison.png", plot = p,
-       width = 12, height = 10, units = "in", dpi = 600,
-       bg = "white", device = ragg::agg_png)
+ggsave(
+  "results/macrophage_donor_comparison.png",
+  plot = donor_plot,
+  width = 12, height = 10, units = "in",
+  dpi = 600, device = ragg::agg_png, bg = "white"
+)
