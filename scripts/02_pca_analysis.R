@@ -34,14 +34,12 @@ library(grid)
 # ---- VST transform ----
 
 ## Variance Stabilization of counts
-
 vsd <- vst(dds, blind = TRUE)
 
 
 # ---- Principal Component Analysis ----
 
 ## Preparing data
-
 ntop <- 500
 rv <- matrixStats::rowVars(assay(vsd))
 top_idx <- order(rv, decreasing = TRUE)[seq_len(min(ntop, length(rv)))]
@@ -62,7 +60,6 @@ pc_variance <- (pca$sdev^2) / sum(pca$sdev^2) * 100
 
 
 ## Plot settings (colors / shapes) 
-
 pol_cols <- c("M0"="red",
               "M1"="blue",
               "M2 (IL10)"="purple",
@@ -90,9 +87,7 @@ other <- subset(
 # PCA: PC1 vs PC2
 # ============================================================
 
-
 ## Creating the main plot
-
 p <- ggplot(pca_data, aes(x = PC1, y = PC2)) +
   geom_point(
     aes(shape = Donor, fill = Polarization),
@@ -122,7 +117,6 @@ p <- ggplot(pca_data, aes(x = PC1, y = PC2)) +
   coord_fixed(ratio = 1)
 
 ## Creating the legend
-
 donor_levels <- levels(pca_data$Donor)
 donor_nums <- setNames(as.character(seq_along(donor_levels)), donor_levels)
 
@@ -149,7 +143,6 @@ legend_panel <- ggplot(legend_df, aes(x = Donor, y = Polarization, shape = Donor
 
 
 ## Final plot
-
 PC1_vs_PC2 <- (p | legend_panel + plot_layout(heights = c(1, 2))) +
   plot_layout(widths = c(6, 1))
 PC1_vs_PC2
@@ -164,7 +157,6 @@ ggsave("results/PC1_vs_PC2.png", plot = PC1_vs_PC2,
 
 
 ## Creating the main plot
-
 p_2 <- ggplot(pca_data, aes(x = PC3, y = PC4)) +
  geom_point(
     aes(shape = Donor, fill = Polarization),
@@ -195,7 +187,6 @@ p_2 <- ggplot(pca_data, aes(x = PC3, y = PC4)) +
 
 
 ## Final plot
-
 PC3_vs_PC4 <- (p_2 | legend_panel + plot_layout(heights = c(1, 2))) +
   plot_layout(widths = c(6, 1))
 PC3_vs_PC4
@@ -211,11 +202,9 @@ ggsave("results/PC3_vs_PC4.png", plot = PC3_vs_PC4,
 ## Extracting PC loadings:
 
 ### Loadings matrix (genes x PCs) 
-
 pca_loadings <- pca$rotation
 
 gene_ids_raw <- rownames(pca_loadings)
-
 
 ###  Detect ID type in rownames 
 
@@ -225,11 +214,9 @@ is_numeric <- all(grepl("^\\d+$", gene_ids_raw))
 keytype <- if (is_ensembl) "ENSEMBL" else if (is_numeric) "ENTREZID" else "SYMBOL"
 
 ### Strip Ensembl version suffix 
-
 gene_key <- if (keytype == "ENSEMBL") sub("\\..*$", "", gene_ids_raw) else gene_ids_raw
 
 ### Annotation table 
-
 key_col <- keytype
 
 anno_raw <- AnnotationDbi::select(
@@ -241,7 +228,6 @@ anno_raw <- AnnotationDbi::select(
   distinct()
 
 ### Collapse 1-to-many mappings so join won't duplicate rows
-
 anno <- anno_raw %>%
   group_by(.data[[key_col]]) %>%
   summarise(
@@ -254,7 +240,6 @@ anno <- anno_raw %>%
   rename(gene_key = !!key_col)
 
 ### Build wide table for 4 PCs
-
 pcs <- intersect(c("PC1","PC2","PC3","PC4"), colnames(pca_loadings))
 stopifnot(length(pcs) > 0)
 
@@ -270,7 +255,6 @@ load_wide <- as.data.frame(pca_loadings[, pcs, drop = FALSE]) %>%
   dplyr::select(gene_id, ENSEMBL, SYMBOL, GENENAME, SYMBOL_clean, starts_with("PC"))
 
 ### Saving loadings table
-
 readr::write_csv(load_wide, "results/PC_loadings.csv")
 
 
@@ -279,7 +263,6 @@ readr::write_csv(load_wide, "results/PC_loadings.csv")
 # ============================================================
 
 ## TOP PC loadings bar plot
-
 pcs_loadings <- intersect(c("PC1","PC2","PC3","PC4"), names(load_wide))
 stopifnot(length(pcs_loadings) > 0)
 
