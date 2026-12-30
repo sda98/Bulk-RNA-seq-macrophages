@@ -26,7 +26,6 @@ library(readr)
 library(tibble)
 
 # ---- Creating results folder ----
-
 dir.create("results", showWarnings = FALSE, recursive = TRUE)
 
 # ---- Load counts matrix ----
@@ -34,11 +33,9 @@ data <- read_tsv("data/GSE162698_raw_counts_GRCh38.p13_NCBI.tsv") %>%
   mutate(GeneID = as.character(GeneID)) %>%
   column_to_rownames("GeneID")
 
-
 # ---- Load sample metadata ----
 metadata <- read.csv("data/GSE162698_metadata.csv") %>%
   column_to_rownames("Sample")
-
 
 # ---- Validate alignment between metadata and count matrix ----
 stopifnot(
@@ -46,7 +43,6 @@ stopifnot(
   !anyDuplicated(rownames(metadata)),
   !anyDuplicated(rownames(data))
 )
-
 
 # ---- Create DESeq2 object ----
 metadata$Donor <- factor(metadata$Donor)
