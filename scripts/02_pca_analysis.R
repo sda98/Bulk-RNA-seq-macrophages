@@ -94,12 +94,19 @@ other <- subset(
 ## Creating the main plot
 
 p <- ggplot(pca_data, aes(x = PC1, y = PC2)) +
-  geom_line(
-  data = paired,
-  aes(group = Donor),
-  color = "grey55",
-  linewidth = 0.6
-) +
+  geom_point(
+    aes(shape = Donor, fill = Polarization),
+    stroke = 0.5, size = 5.5,
+    color = "black", alpha = 0.7
+  ) +
+  scale_fill_manual(values = pol_cols) +
+  scale_shape_manual(values = don_shapes) +
+  scale_x_continuous(
+    breaks = scales::breaks_pretty(n = 6)
+  ) +
+  scale_y_continuous(
+    breaks = scales::breaks_pretty(n = 5)
+  ) +
 geom_point(
   data = other,
   aes(shape = Donor, fill = Polarization),
@@ -170,12 +177,19 @@ ggsave("results/PC1_vs_PC2.png", plot = PC1_vs_PC2,
 ## Creating the main plot
 
 p_2 <- ggplot(pca_data, aes(x = PC3, y = PC4)) +
-  geom_line(
-  data = paired,
-  aes(group = Donor),
-  color = "grey55",
-  linewidth = 0.6
-) +
+ geom_point(
+    aes(shape = Donor, fill = Polarization),
+    stroke = 0.5, size = 5.5,
+    color = "black", alpha = 0.7
+  ) +
+  scale_fill_manual(values = pol_cols) +
+  scale_shape_manual(values = don_shapes) +
+  scale_x_continuous(
+    breaks = scales::breaks_pretty(n = 6)
+  ) +
+  scale_y_continuous(
+    breaks = scales::breaks_pretty(n = 5)
+  ) +
 geom_point(
   data = other,
   aes(shape = Donor, fill = Polarization),
