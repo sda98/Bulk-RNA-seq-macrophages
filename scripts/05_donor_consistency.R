@@ -176,9 +176,8 @@ p <- ggplot(examples, aes(y = donor)) +
     plot.margin = margin(10, 22, 10, 22)
   )
 
-dir.create("figures", showWarnings = FALSE, recursive = TRUE)
-ggsave("figures/macrophage_donor_comparison.png", plot = p,
+dir.create("results", showWarnings = FALSE, recursive = TRUE)
+
+ggsave("results/macrophage_donor_comparison.png", plot = p,
        width = 12, height = 10, units = "in", dpi = 600,
        bg = "white", device = ragg::agg_png)
-
-if (interactive()) print(p)
