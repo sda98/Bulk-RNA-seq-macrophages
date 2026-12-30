@@ -76,6 +76,15 @@ pca_data$Polarization <- factor(pca_data$Polarization, levels = names(pol_cols))
 
 pca_data$Donor <- factor(pca_data$Donor)  
 
+paired <- subset(
+  pca_data,
+  Polarization %in% c("M0", "M1")
+)
+
+other <- subset(
+  pca_data,
+  !Polarization %in% c("M0", "M1")
+)
 
 # ============================================================
 # PCA: PC1 vs PC2
@@ -85,13 +94,23 @@ pca_data$Donor <- factor(pca_data$Donor)
 ## Creating the main plot
 
 p <- ggplot(pca_data, aes(x = PC1, y = PC2)) +
-  geom_point(aes(shape = Donor, fill = Polarization),
-             stroke = 0.5, size = 5.5, color = "black",
-             alpha = 0.7) +
-  scale_fill_manual(values = pol_cols) +
-  scale_shape_manual(values = don_shapes) +
-  scale_y_continuous(limits = c(-50, 125), breaks = seq(-50, 125, by = 25)) +
-  scale_x_continuous(limits = c(-50, 125), breaks = seq(-50, 125, by = 25)) +
+  geom_line(
+  data = paired,
+  aes(group = Donor),
+  color = "grey55",
+  linewidth = 0.6
+) +
+geom_point(
+  data = other,
+  aes(shape = Donor, fill = Polarization),
+  size = 4.5, alpha = 0.4
+) +
+geom_point(
+  data = paired,
+  aes(shape = Donor, fill = Polarization),
+  stroke = 0.5, size = 5.5,
+  color = "black", alpha = 0.7
+) +
   labs(
     x = paste0("PC1: ", formatC(pc_variance[1], format = "f", digits = 1), "%"),
     y = paste0("PC2: ", formatC(pc_variance[2], format = "f", digits = 1), "%")
@@ -151,13 +170,23 @@ ggsave("results/PC1_vs_PC2.png", plot = PC1_vs_PC2,
 ## Creating the main plot
 
 p_2 <- ggplot(pca_data, aes(x = PC3, y = PC4)) +
-  geom_point(aes(shape = Donor, fill = Polarization),
-             stroke = 0.5, size = 5.5, color = "black",
-             alpha = 0.7) +
-  scale_fill_manual(values = pol_cols) +
-  scale_shape_manual(values = don_shapes) +
-  scale_y_continuous(limits = c(-30, 50), breaks = seq(-30, 50, by = 20)) +
-  scale_x_continuous(limits = c(-30, 50), breaks = seq(-30, 50, by = 20)) +
+  geom_line(
+  data = paired,
+  aes(group = Donor),
+  color = "grey55",
+  linewidth = 0.6
+) +
+geom_point(
+  data = other,
+  aes(shape = Donor, fill = Polarization),
+  size = 4.5, alpha = 0.4
+) +
+geom_point(
+  data = paired,
+  aes(shape = Donor, fill = Polarization),
+  stroke = 0.5, size = 5.5,
+  color = "black", alpha = 0.7
+) +
   labs(
     x = paste0("PC3: ", formatC(pc_variance[3], format = "f", digits = 1), "%"),
     y = paste0("PC4: ", formatC(pc_variance[4], format = "f", digits = 1), "%")
