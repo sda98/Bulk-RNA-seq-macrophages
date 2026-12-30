@@ -87,6 +87,7 @@ volcano_plot <- ggplot(
     nudge_x = sign(label_df$log2FC_shrunk) * edge -
       label_df$log2FC_shrunk,
     seed = 98,
+    ylim = c(-log10(padj_cutoff), NA),
     segment.curvature = 0,
     segment.angle = 90
   ) +
