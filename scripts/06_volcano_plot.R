@@ -108,7 +108,7 @@ volcano_plot <- ggplot(
   labs(
     x = "log\u2082 fold change (M1 vs. M0)",
     y = expression("-log"[10]*"(P"[adj]*")"),
-    title = "Differential gene expression in M1 vs. M0 macrophages") +
+    title = "Differential gene expression in M1 vs. M0") +
   theme(
     axis.title = element_text(size = 24, face = "bold", color ="black"),
     axis.text = element_text(size = 28, color = "black"),
