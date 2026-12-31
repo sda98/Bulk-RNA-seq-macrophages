@@ -38,11 +38,13 @@ I would then extend the study to a larger group of donors to investigate how com
 <details>
 <summary><strong>Which biological processes stood out?</strong></summary>
 
-One of the two signals the researchers used was interferon gamma. I checked whether genes involved in the cell’s response to that signal appeared unusually often among the genes with higher RNA levels.
+One of the two inflammatory signals used in this study was interferon gamma, a protein that immune cells release to communicate with one another and coordinate their response to infection.
 
-I could match 624 of the 720 genes to unique database entries. Of those 624, **29 were part of the interferon gamma signaling pathway**. A random set of 624 genes from the 16,073 in my comparison group would contain about **three** on average.
+I wanted to know whether genes known to participate in this response were particularly common among those that became more active after stimulation.
 
-The researchers added interferon gamma and lipopolysaccharide (LPS) together, so this comparison cannot separate their effects.
+Of the 624 genes I could include in this analysis, **29 were involved in interferon gamma signaling**. For comparison, if I had randomly selected the same number of genes from the 16,073 available for analysis, I would have expected to find **about three** involved in this process.
+
+This finding was consistent with the treatment the cells received. However, the researchers added interferon gamma and lipopolysaccharide (LPS) together, so I could not determine how much each contributed to the observed changes in gene activity.
 
 [Pathway results](figures/Pathways_M1_vs_M0.png) · [Gene Ontology results](figures/GO_M1_vs_M0.png)
 
