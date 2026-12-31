@@ -38,7 +38,7 @@ I would then extend the study to a larger group of donors to investigate how com
 <details>
 <summary><strong>Which biological processes stood out?</strong></summary>
 
-One of the two inflammatory signals used in this study was interferon gamma, a protein that immune cells release to communicate with one another and coordinate their response to infection.
+One of the two inflammatory signals used in this study was [interferon gamma](https://doi.org/10.1038/s41577-018-0029-z), a protein that immune cells release to communicate with one another and coordinate their response to infection.
 
 I wanted to know whether genes known to participate in this response were particularly common among those that became more active after stimulation.
 
