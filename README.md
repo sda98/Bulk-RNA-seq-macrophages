@@ -1,8 +1,14 @@
-# Did all three donors’ immune cells respond the same way?
+# How differently do our immune cells respond to inflammation?
 
-I reanalyzed [a study of macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help fight infections. Researchers grew cells from each of three donors with and without two inflammatory signals. After 24 hours, they measured RNA levels for each gene.
+Two people can develop the same infection and experience very different symptoms. Part of this difference comes from [how their immune systems respond](https://doi.org/10.1038/s41591-026-04483-7). Inflammation helps us fight infections, but an excessive inflammatory response can also [damage healthy tissues](https://doi.org/10.1007/s00018-013-1479-x).
 
-When I analyzed the three donors together, I found higher levels of RNA from a gene called *IRF4* in stimulated cells. Then I checked each donor separately.
+I was interested in how much of this variation we could observe at the level of individual genes.
+
+To explore this, I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and eliminate invading microorganisms. Researchers exposed macrophages from three donors to the same two inflammatory signals for 24 hours. For each donor, I compared RNA levels between stimulated and unstimulated cells to determine which genes became more or less active.
+
+I wanted to know whether the differences between donors were simply a matter of how strongly their cells responded or whether the same genes could become more active in some donors and less active in others.
+
+One example was *IRF4*, a gene involved in regulating immune responses. When I analyzed all three donors together, I found that *IRF4* was more active in stimulated cells. However, examining each donor separately revealed a different picture.
 
 - For donors 2 and 3, stimulated cells had **over 80 times as much** *IRF4* RNA as unstimulated cells.
 - For donor 1, stimulated cells had **less than half as much**.
