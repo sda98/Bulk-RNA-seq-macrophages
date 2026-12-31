@@ -29,8 +29,6 @@ I used the same three donors to identify the genes and check agreement. The 98.3
 
 ## What would I test next?
 
-## What would I test next?
-
 For all 15 genes that differed in their direction of response, including *IRF4*, it was donor 1 whose cells responded differently from those of the other two donors.
 
 Each donor contributed only one sample per experimental condition. I would first repeat the experiment with fresh samples from the same donors to determine whether these differences persist over time.
