@@ -4,7 +4,7 @@ Two people can develop the same infection and experience very different symptoms
 
 I was interested in how much of this variation we could observe at the level of individual genes.
 
-To explore this, I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and eliminate invading microorganisms. Researchers exposed macrophages from three donors to the same two inflammatory signals for 24 hours. For each donor, I compared RNA levels between stimulated and unstimulated cells to determine which genes became more or less active.
+To explore it, I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and eliminate invading microorganisms. Researchers exposed macrophages from three donors to the same two inflammatory signals for 24 hours. For each donor, I compared RNA levels between stimulated and unstimulated cells to determine which genes became more or less active.
 
 I wanted to know whether the differences between donors were simply a matter of how strongly their cells responded or whether the same genes could become more active in some donors and less active in others.
 
@@ -40,11 +40,15 @@ I would then extend the study to a larger group of donors to investigate how com
 
 One of the two inflammatory signals used in this study was [interferon gamma](https://doi.org/10.1038/s41577-018-0029-z), a protein that immune cells release to communicate with one another and coordinate their response to infection.
 
-I wanted to know whether genes known to participate in this response were particularly common among those that became more active after stimulation.
+I checked whether genes involved in the response to interferon gamma were unusually common among the 720 genes with higher RNA levels in stimulated cells.
 
-Of the 624 genes I could include in this analysis, **29 were involved in interferon gamma signaling**. For comparison, if I had randomly selected the same number of genes from the 16,073 available for analysis, I would have expected to find **about three** involved in this process.
+I found a unique match in the Ensembl gene database for 624 of the 720 genes. The other 96 had missing or ambiguous matches.
 
-This finding was consistent with the treatment the cells received. However, the researchers added interferon gamma and lipopolysaccharide (LPS) together, so I could not determine how much each contributed to the observed changes in gene activity.
+The Reactome database lists **29 of those 624 genes** as part of the [interferon gamma signaling pathway](https://reactome.org/content/detail/R-HSA-877300).
+
+In the full comparison group, 85 of 16,073 genes belonged to this pathway, or about 1 in 190. At that rate, a random sample of 624 genes would contain **about three** on average.
+
+The researchers added interferon gamma and lipopolysaccharide (LPS) together, so I could not tell how much each signal contributed to the changes in RNA levels.
 
 [Pathway results](figures/Pathways_M1_vs_M0.png) · [Gene Ontology results](figures/GO_M1_vs_M0.png)
 
@@ -56,18 +60,34 @@ This finding was consistent with the treatment the cells received. However, the 
 [Hoppstädter and colleagues](https://doi.org/10.1016/j.ebiom.2021.103578) studied five conditions per donor, giving 15 samples in total. I matched the [NCBI read counts](data/GSE162698_raw_counts_GRCh38.p13_NCBI.tsv) to a [sample table](data/GSE162698_metadata.csv) I built from the [GEO records](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698).
 
 - **Comparing samples.** After variance stabilization, I used the 500 most variable genes in a principal component analysis to see how samples grouped by donor and condition. [PC1 and PC2](figures/PC1_vs_PC2.png) · [PC3 and PC4](figures/PC3_vs_PC4.png) · [Gene loadings](figures/PC_loadings.png)
-- **Comparing conditions.** I fit a DESeq2 model to raw counts from all 15 samples, accounting for differences between donors (`~ Donor + Polarization`). I tested whether expression in stimulated cells (M1) was more than twice or less than half the level in unstimulated cells (M0). I used a Benjamini–Hochberg adjusted P value of 0.01 or less. The [volcano plot](figures/volcano_plot.png) shows log₂ fold changes after shrinkage with ashr and adjusted P values from the original test.
-- **Checking individual donors.** For each of the 1,016 genes, I compared the normalized M1 and M0 counts within each donor. I counted a match when the direction agreed with the DESeq2 estimate, regardless of the size of the difference. I calculated the *IRF4* ratios by dividing each donor’s normalized M1 count by their M0 count.
-- **Identifying biological processes.** Of 19,606 genes with adjusted P values, 16,073 had one-to-one matches between Entrez and Ensembl IDs. I used these genes as the background in g:Profiler (`e114_eg62_p19_9dc92ac8`). I tested genes with higher expression (624) and lower expression (270) separately, using a g:SCS-adjusted P value of 0.001 or less. The figures show up to six terms per group, ranked by adjusted P value.
+- **Comparing conditions.** I fit a DESeq2 model to raw counts from all 15 samples, accounting for differences between donors (`~ Donor + Polarization`). I tested whether expression in stimulated cells (M1) was more than twice or less than half the level in unstimulated cells (M0). I used a Benjamini–Hochberg adjusted P value of 0.01 or less.
+- **Reading the [volcano plot](figures/volcano_plot.png).** Each point represents one gene. The horizontal axis shows the estimated log₂ fold change in M1 relative to M0. I used [ashr](https://doi.org/10.1093/biostatistics/kxw041) to shrink less precise estimates toward zero. The vertical axis shows −log₁₀ of the adjusted P value from the original DESeq2 test. Genes with smaller adjusted P values appear higher on the plot.
+- **Checking individual donors.** For each donor, I compared the normalized RNA counts in their stimulated (M1) and unstimulated (M0) samples. For the 720 genes that DESeq2 classified as higher in M1, I counted a match when M1 exceeded M0. For the 296 genes classified as lower in M1, I counted a match when M1 was below M0. Equal counts were ties. The twofold threshold applied only to the group analysis. I calculated each donor’s *IRF4* ratio by dividing their M1 count by their M0 count.
+
+**How I calculated the expected number of genes in a pathway**
+
+DESeq2 reported adjusted P values for 19,606 genes. I matched the Entrez IDs in the RNA data to Ensembl IDs for the pathway analysis. I kept a match only if each ID corresponded to exactly one ID in the other database. This left 16,073 genes in the comparison group, including genes that did not meet the cutoff for differential expression.
+
+I used [g:Profiler](https://biit.cs.ut.ee/gprofiler/) to test the genes with higher expression in M1 (624 of 720) and lower expression in M1 (270 of 296) separately against the same comparison group.
+
+For each pathway, I multiplied the number of genes in the list by the fraction of the comparison group that belonged to that pathway. For interferon gamma signaling, the calculation was **624 × (85 ÷ 16,073) ≈ 3.30**. This gives the average expected by chance without having to draw random samples.
+
+The pathway plot shows **fold enrichment**, the observed count divided by the expected count. For interferon gamma signaling, I found about nine times as many genes as expected (29 ÷ 3.30 ≈ 8.8).
+
+I kept Gene Ontology terms and pathways with a g:SCS-adjusted P value of 0.001 or less. Each figure shows up to six terms per list, ranked by adjusted P value.
+
+The results shown here use the [March 20, 2026 g:Profiler database release](https://biit.cs.ut.ee/gprofiler/page/news) (`e114_eg62_p19_9dc92ac8`). Script 08 saves the release identifier and the latest results in `results/gprofiler_run.rds`. Database updates can change the gene matches and pathway results.
 
 </details>
 
 <details>
 <summary><strong>Run the analysis in R</strong></summary>
 
-Download or clone the repository. Start a fresh R session and set the working directory to the folder containing `data/` and `scripts/`. Both input files are included. Scripts 07 and 08 require internet access for [g:Profiler](https://biit.cs.ut.ee/gprofiler/).
+Download and unzip the repository, or clone it with Git. Both input files are included. In RStudio, start a fresh R session and choose **Session → Set Working Directory → Choose Directory**. Select the folder containing [run_all.R](run_all.R), `data/` and `scripts/`.
 
-Install any missing packages once.
+**First run only**
+
+Run this block in the R console to install the required packages. You will need an internet connection.
 
 ```r
 packages <- c(
@@ -82,21 +102,24 @@ BiocManager::install(c("DESeq2", "AnnotationDbi", "org.Hs.eg.db"),
                      update = FALSE, ask = FALSE)
 ```
 
-Run the [eight scripts](scripts/) in order in the same R session.
+**Run the analysis**
+
+The following command runs [scripts 01 through 08](scripts/) in order in the same R session. Scripts 07 and 08 need internet access to query g:Profiler.
 
 ```r
-source("scripts/01_load_data_create_dds.R")
-source("scripts/02_pca_analysis.R")
-source("scripts/03_normalized_counts_table.R")
-source("scripts/04_differential_expression_deseq2.R")
-source("scripts/05_donor_consistency.R")
-source("scripts/06_volcano_plot.R")
-source("scripts/07_go_enrichment_gprofiler.R")
-source("scripts/08_pathway_enrichment_gprofiler.R")
+source("run_all.R")
 ```
 
-The scripts save tables and full-size plots in `results/`. For individual measurements, open `donor_pairs.csv`. For the number of donors who agreed with the group result for each gene, open `donor_consistency.csv`. Database updates can change gene annotations and enrichment results.
+The scripts save tables and full-size plots in `results/`. To check the numbers in this README, open the following files.
+
+| File | What it shows |
+| --- | --- |
+| `donor_pairs.csv` | Normalized M0 and M1 counts for each gene and donor, with the result of each comparison. |
+| `donor_consistency.csv` | Number of matches, opposite responses and ties for each gene. |
+| `enrichment_ID_mapping.csv` | Which genes had unique, missing or ambiguous matches. |
+| `gprofiler_pathways.csv` | The counts used to calculate enrichment. For the interferon gamma example, find the row with `query = Higher` and `term_id = REAC:R-HSA-877300`. |
 
 </details>
 
 [Sergey Dadoyan](https://github.com/sda98) · [Original study](https://doi.org/10.1016/j.ebiom.2021.103578) · [Dataset](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698) · [MIT license for the code](LICENSE)
+
