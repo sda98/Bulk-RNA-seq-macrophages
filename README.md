@@ -43,28 +43,6 @@ Since I identified these genes using data from the same three donors, it remains
 
 ## Results and methods
 
-<details>
-<summary><strong>Which pathway stood out?</strong></summary>
-
-### Interferon gamma signaling
-
-[Interferon gamma](https://doi.org/10.1038/s41577-018-0029-z) helps immune cells coordinate their response to infection. The researchers used this protein alongside lipopolysaccharide (LPS) for stimulation of macrophages.
-
-Of the 720 genes with higher RNA levels in stimulated cells, 624 had a unique match in the Ensembl gene database. The other 96 had missing or ambiguous matches.
-
-How many of those 624 genes does Reactome list in the [interferon gamma signaling pathway](https://reactome.org/content/detail/R-HSA-877300)?
-
-| Among 624 genes | In this pathway |
-| :--- | ---: |
-| Observed | **29** |
-| Expected by chance | **3.3** |
-
-Genes in this pathway appeared **about nine times as often as expected**.
-
-Since the researchers added both signals together, I couldn’t tell how much of the change was due to interferon gamma alone.
-
-[Pathway Analysis results](figures/Pathways_M1_vs_M0.png) · [Gene Ontology results](figures/GO_M1_vs_M0.png)
-
 </details>
 
 <details>
@@ -169,14 +147,14 @@ I then used [g:Profiler](https://biit.cs.ut.ee/gprofiler/) to test whether this 
 - The 624 genes with higher expression in M1.
 - The 270 genes with lower expression in M1.
 
-### Why expect about three genes?
+### What does fold enrichment mean?
 
-Of the 16,073 genes, 85 belonged to the interferon gamma pathway. That’s about one in 190. I used that proportion to calculate the average number expected in a random list of 624 genes.
+For each pathway, I compared two numbers.
 
-| Measure | Calculation |
-| :--- | :--- |
-| Expected count | 624 × (85 ÷ 16,073) ≈ **3.30** |
-| Fold enrichment | 29 observed ÷ 3.30 expected ≈ **8.8** |
+- **Observed count:** The number of genes in my list that belonged to the pathway.
+- **Expected count:** The average number of genes belonging to that pathway if I randomly selected a list of the same size from all 16,073 matched genes.
+
+I divided the observed count by the expected count to calculate **fold enrichment**.
 
 ### Which results appear in the figures?
 
@@ -184,6 +162,38 @@ Of the 16,073 genes, 85 belonged to the interferon gamma pathway. That’s about
 - **Ranking** · Up to six Gene Ontology terms or pathways per list, starting with the smallest adjusted P values.
 - **Database** · [g:Profiler, March 20, 2026](https://biit.cs.ut.ee/gprofiler/page/news) (`e114_eg62_p19_9dc92ac8`). Later releases may give different results.
 
+[Pathway results](figures/Pathways_M1_vs_M0.png) · [Gene Ontology results](figures/GO_M1_vs_M0.png)
+
+</details>
+
+<details>
+<summary><strong>Which pathway stood out?</strong></summary>
+
+### Interferon gamma signaling
+
+One of the two inflammatory signals used in this study was [interferon gamma](https://doi.org/10.1038/s41577-018-0029-z), a protein that immune cells release to communicate with one another and coordinate their response to infection.
+
+I was particularly interested in whether genes involved in the response to interferon gamma were unusually common among the genes with higher expression in M1.
+
+Of the 624 genes included in this analysis, **29** belonged to the [interferon gamma signaling pathway](https://reactome.org/content/detail/R-HSA-877300), according to the Reactome database.
+
+### How many would I expect by chance?
+
+Of all 16,073 matched genes, 85 belonged to this pathway, approximately one in 190. At that frequency, a random selection of 624 genes would contain about three on average.
+
+| Measure | Calculation |
+| --- | --- |
+| Expected count | 624 × (85 ÷ 16,073) ≈ **3.30** |
+| Observed count | **29** |
+| Fold enrichment | 29 ÷ 3.30 ≈ **8.8** |
+
+Genes involved in interferon gamma signaling were therefore **nearly nine times as common as expected by chance** among genes with higher expression in M1.
+
+### How should we interpret this finding?
+
+This finding is consistent with the macrophages responding to interferon gamma. However, because the researchers added interferon gamma and lipopolysaccharide (LPS) together, I could not determine how much each signal contributed to the observed changes in gene expression.
+
+</details>
 </details>
 
 ## Reproduce the analysis
