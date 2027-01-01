@@ -42,7 +42,7 @@ Since I identified these genes using data from the same three donors, it remains
 
 ### Interferon gamma signaling
 
-[Interferon gamma](https://doi.org/10.1038/s41577-018-0029-z) helps immune cells coordinate their response to infection. The researchers used this protein alongside lipopolysaccharide (LPS).
+[Interferon gamma](https://doi.org/10.1038/s41577-018-0029-z) helps immune cells coordinate their response to infection. The researchers used this protein alongside lipopolysaccharide (LPS) for stimulation of macrophages.
 
 Of the 720 genes with higher RNA levels in stimulated cells, 624 had a unique match in the Ensembl gene database. The other 96 had missing or ambiguous matches.
 
