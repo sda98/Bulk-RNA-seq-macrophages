@@ -23,8 +23,6 @@ When I analyzed all three donors together, I found that *IRF4*, a gene involved 
 
 Was *IRF4* an exception, or did the overall results conceal similar differences across many other genes?
 
-## How often did all three donors agree?
-
 The dataset contained RNA counts for 39,376 genes. I found evidence that stimulation more than doubled RNA levels for 720 genes and reduced them by more than half for 296 others.
 
 **For 999 of those 1,016 genes (98.3%), all three donors showed the same direction of change.** For 15 genes, including *IRF4*, donor 1 showed the opposite pattern. For the other two genes, donor 1 had zero counts in both conditions, so I couldn’t determine a direction.
