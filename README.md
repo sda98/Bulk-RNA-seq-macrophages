@@ -2,13 +2,13 @@
 
 Two people can develop the same infection and experience very different symptoms. Part of this difference comes from [how their immune systems respond](https://doi.org/10.1038/s41591-026-04483-7). Inflammation helps us fight infections, but an excessive inflammatory response can also [damage healthy tissues](https://doi.org/10.1007/s00018-013-1479-x).
 
-I was interested in how much of this variation we could observe at the level of individual genes.
+One way to study differences in immune responses is to expose immune cells from different people to the same inflammatory signals under controlled laboratory conditions.
 
-To explore it, I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and eliminate invading microorganisms. Researchers exposed macrophages from three donors to the same two inflammatory signals for 24 hours. For each donor, I compared RNA levels between stimulated and unstimulated cells to determine which genes became more or less active.
+I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and destroy invading microorganisms. Researchers exposed macrophages from three donors to two signals they would encounter during a bacterial infection. One was a component of certain bacteria, and the other was a protein released by immune cells.
 
-When researchers analyze samples from several individuals together, a large increase in gene activity in some individuals can outweigh a decrease in others. I wanted to find out how often the conclusions I drew from analyzing all three donors together also held true for each donor individually.
+After 24 hours, the researchers measured RNA levels in stimulated and unstimulated cells from each donor. I used these measurements to identify genes that became more or less active in response to stimulation.
 
-One example of why this matters was *IRF4*, a gene involved in regulating immune responses. My initial analysis indicated that *IRF4* was more active in stimulated cells. When I examined each donor separately, however, I found that:
+When I analyzed all three donors together, I found that *IRF4*, a gene involved in regulating immune responses, was more active in stimulated cells. However, the individual measurements showed that this increase occurred in only two of the three donors.
 
 - For donors 2 and 3, stimulated cells had **over 80 times as much** *IRF4* RNA as unstimulated cells.
 - For donor 1, stimulated cells had **less than half as much**.
@@ -18,6 +18,10 @@ One example of why this matters was *IRF4*, a gene involved in regulating immune
 </p>
 
 [See the RNA measurements for all three genes](figures/macrophage_donor_comparison.png)
+
+## How often did all three donors agree?
+
+Was *IRF4* an exception, or did the overall results conceal similar differences across many other genes?
 
 ## How often did all three donors agree?
 
