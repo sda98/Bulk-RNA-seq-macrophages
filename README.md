@@ -4,7 +4,7 @@ Two people can develop the same infection and experience very different symptoms
 
 One way to study differences in immune responses is to expose immune cells from different people to the same inflammatory signals under controlled laboratory conditions.
 
-I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and destroy invading microorganisms. Researchers exposed macrophages from three donors to two signals they would encounter during a bacterial infection. One was a component of certain bacteria (LPS), and the other was a protein released by immune cells (IFN-γ).
+I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and destroy invading microorganisms. Researchers exposed macrophages from three donors (one female and two male) to two signals they would encounter during a bacterial infection. One was a component of certain bacteria (LPS), and the other was a protein released by immune cells (IFN-γ).
 
 After 24 hours, the researchers measured RNA levels in stimulated and unstimulated cells from each donor. I used these measurements to identify genes that became more or less active in response to stimulation.
 
@@ -18,6 +18,10 @@ When I analyzed all three donors together, I found that *IRF4*, a gene involved 
 </p>
 
 [See the RNA measurements for all three genes](figures/macrophage_donor_comparison.png)
+
+Interestingly, donor 1, whose cells showed the opposite direction of change for all 15 genes, was also the only female donor in the study.
+
+[Previous research](https://doi.org/10.3390/ijms26178670) has identified differences between male and female macrophages exposed to LPS and interferon gamma. With only one female donor, however, I could not determine whether sex contributed to the differences observed here.
 
 ## How often did all three donors agree?
 
@@ -34,6 +38,8 @@ Since I identified these genes using data from the same three donors, it remains
 1. **Test the same donors again.** Each donor contributed one sample per condition. Would fresh samples show the same 15 differences between donor 1 and the other two donors?
 
 2. **Study more donors.** How common is each difference? For example, are donors whose *IRF4* activity decreases after stimulation more likely to show any of the other 14 changes seen in donor 1?
+
+3. **Could biological sex play a role?** I would include similar numbers of male and female donors and investigate whether the 15 changes observed in donor 1 occur more frequently in either group.
 
 ## Results and methods
 
