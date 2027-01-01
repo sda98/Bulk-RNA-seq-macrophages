@@ -27,7 +27,7 @@ The dataset contained RNA counts for 39,376 genes. I found evidence that stimula
 
 **For 999 of those 1,016 genes (98.3%), all three donors showed the same direction of change.** For 15 genes, including *IRF4*, donor 1 showed the opposite pattern. For the other two genes, donor 1 had zero counts in both conditions, so I couldn’t determine a direction.
 
-I used the same three donors to identify the genes and check agreement. The 98.3% describes these samples. It cannot tell us how a fourth donor would respond.
+Since I identified these genes using data from the same three donors, it remains unclear how many would show the same direction of change in a fourth donor.
 
 ## What would I test next?
 
