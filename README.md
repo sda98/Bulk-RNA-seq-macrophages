@@ -69,7 +69,7 @@ Since the researchers added both signals together, I couldn’t tell how much of
 | Condition | Treatment |
 | --- | --- |
 | M0 | No additional stimulation |
-| M1 | Lipopolysaccharide (LPS) and interferon gamma |
+| M1 | Lipopolysaccharide (LPS) and IFN-γ |
 | M2 (IL10) | Interleukin-10 |
 | M2 (IL4) | Interleukin-4 |
 | TAM-like | Culture medium previously used to grow lung cancer cells |
