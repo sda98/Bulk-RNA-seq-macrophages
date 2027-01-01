@@ -90,7 +90,7 @@ I included all 15 samples and the 500 genes with the greatest variation in expre
 
 - **[PC3 and PC4](figures/PC3_vs_PC4.png)**
 
-  Across all five conditions, donor 1 had higher PC3 scores than donors 2 and 3. PC3 accounted for 9.9% of the variation.
+  Across all five conditions, donor 1 had higher PC3 scores than donors 2 and 3. PC3 accounted for 9.9% of the variation between samples.
 
 ### Why focus on M1 and M0?
 
