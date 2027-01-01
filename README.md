@@ -6,7 +6,7 @@ I was interested in how much of this variation we could observe at the level of 
 
 To explore it, I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and eliminate invading microorganisms. Researchers exposed macrophages from three donors to the same two inflammatory signals for 24 hours. For each donor, I compared RNA levels between stimulated and unstimulated cells to determine which genes became more or less active.
 
-I wanted to know whether the differences between donors were simply a matter of how strongly their cells responded or whether the same genes could become more active in some donors and less active in others.
+I wanted to know whether exposure to the same inflammatory signals could make a particular gene more active in one donor’s cells and less active in another’s.
 
 One example was *IRF4*, a gene involved in regulating immune responses. When I analyzed all three donors together, I found that *IRF4* was more active in stimulated cells. However, examining each donor separately revealed a different picture.
 
