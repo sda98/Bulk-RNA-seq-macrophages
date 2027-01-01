@@ -270,7 +270,9 @@ The scripts save tables and full-size plots in `results/`.
 - `gprofiler_pathways.csv` contains each pathway’s observed count and the numbers used to calculate its expected count.
 - `gprofiler_run.rds` saves the g:Profiler results and database release used in the latest run.
 
-To check the interferon gamma example in the pathway table, filter for `query = Higher` and `term_id = REAC:R-HSA-877300`.
+To verify the interferon gamma results in Excel, open `results/gprofiler_pathways.csv`, press **Ctrl + F** and search for `REAC:R-HSA-877300`.
+
+The row containing `Higher` in the `query` column provides the values used to calculate the 8.8-fold enrichment reported above.
 
 </details>
 
