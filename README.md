@@ -125,16 +125,20 @@ I used DESeq2 to compare stimulated (M1) and unstimulated (M0) macrophages.
 - **Test** · Was expression in M1 more than twice or less than half the level in M0?
 - **Cutoff** · Benjamini–Hochberg adjusted P value ≤ 0.01.
 
-### Within each donor
+### Did individual donors show the same changes as the group?
 
-I compared normalized RNA counts from the same donor. The twofold threshold applied only to the group analysis.
+For each of the 1,016 genes, I compared the normalized RNA counts in each donor’s M1 and M0 samples. I then checked whether the direction of change agreed with the result of the group analysis.
 
-| Group result | A donor matched if |
-| :--- | :--- |
-| Higher in M1 | M1 count > M0 count |
-| Lower in M1 | M1 count < M0 count |
+| Group result | Match | Opposite |
+| --- | --- | --- |
+| Higher RNA levels in M1 | M1 > M0 | M1 < M0 |
+| Lower RNA levels in M1 | M1 < M0 | M1 > M0 |
 
-Equal counts were ties. I calculated each donor’s *IRF4* ratio by dividing their normalized M1 count by their M0 count.
+Equal counts were classified as ties.
+
+For individual donors, I considered only the direction of change. For example, if the group analysis showed an increase, even a 10% increase in an individual donor counted as a match.
+
+To determine how much *IRF4* expression changed in each donor, I divided the normalized RNA count in their M1 sample by the corresponding count in their M0 sample.
 
 ### Reading the [volcano plot](figures/volcano_plot.png)
 
