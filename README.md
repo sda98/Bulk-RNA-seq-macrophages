@@ -94,9 +94,9 @@ I included all 15 samples and the 500 genes with the greatest variation in expre
 
 ### Why focus on M1 and M0?
 
-Although all three M1 samples stood apart from the other conditions, the distance between M1 and M0 along PC1 was considerably smaller for donor 1 than for donors 2 and 3.
+I focused on **M1** because it showed the clearest separation from the other four conditions along PC1. **M0** provided a natural reference group because it was the only condition without additional stimulation.
 
-I wanted to investigate whether these differences between donors also extended to individual genes. To do so, I compared gene expression in stimulated (**M1**) and unstimulated (**M0**) macrophages from each donor.
+I then compared M1 and M0 within each donor to determine how often the changes in gene activity observed across the group also occurred in each donor individually.
 
 ### How similar were the samples?
 
