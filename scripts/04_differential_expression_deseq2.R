@@ -54,7 +54,7 @@ DESeq_results <- m1_vs_m0(dds_results)
 
 # When counts are low, a difference of a few reads can produce a large
 # fold change. For the plots, ashr moves less precise log2 fold change
-# estimates closer to zero (Stehens, 2017).
+# estimates closer to zero (Stephens, 2017)..
 DESeq_shrunk <- lfcShrink(dds_results, res = DESeq_results, type = "ashr")
 
 # Check that both sets of estimates list the same genes in the same order
