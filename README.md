@@ -162,7 +162,12 @@ I started with the 19,606 genes for which DESeq2 reported an adjusted P value. I
 | Higher in M1 | 720 | **624** |
 | Lower in M1 | 296 | **270** |
 
-I used [g:Profiler](https://biit.cs.ut.ee/gprofiler/) to test the two lists separately. Both tests used all 16,073 matched genes for comparison, including genes that did not meet the cutoff for differential expression.
+For each pathway and gene ontology, I determined what percentage of the 16,073 matched genes belonged to it.
+
+I then used [g:Profiler](https://biit.cs.ut.ee/gprofiler/) to test whether this percentage was significantly higher in either of the following groups, analyzed separately.
+
+- The 624 genes with higher expression in M1.
+- The 270 genes with lower expression in M1.
 
 ### Why expect about three genes?
 
