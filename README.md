@@ -76,11 +76,29 @@ Since the researchers added both signals together, I couldn’t tell how much of
 
 The researchers measured RNA levels after 24 hours.
 
-Of the five experimental conditions, **M1** showed the clearest separation from the others along PC1. However, the distance between M1 and M0 samples along this axis was considerably smaller for donor 1 than for donors 2 and 3.
-
-I wanted to investigate whether these differences between donors also extended to individual genes. To accomplish it, I compared gene expression in stimulated (**M1**) and unstimulated (**M0**) macrophages from each donor.
-
 I matched the [NCBI read counts](data/GSE162698_raw_counts_GRCh38.p13_NCBI.tsv) to a [sample table](data/GSE162698_metadata.csv) I built from the [GEO records](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698).
+
+### How similar were the samples?
+
+I used principal component analysis (PCA) to explore whether samples with similar patterns of gene activity came from the same donor or shared the same experimental condition.
+
+I included all 15 samples and the 500 genes with the greatest variation in expression after variance stabilization.
+
+Each point represents one sample. Color identifies the experimental condition and shape identifies the donor.
+
+- **[PC1 and PC2](figures/PC1_vs_PC2.png)**
+
+  Of the five experimental conditions, M1 showed the clearest separation from the others along PC1, which accounted for 55.3% of the variation.
+
+- **[PC3 and PC4](figures/PC3_vs_PC4.png)**
+
+  Across all five conditions, donor 1 had higher PC3 scores than donors 2 and 3. PC3 accounted for 9.9% of the variation.
+
+### Why focus on M1 and M0?
+
+Although all three M1 samples stood apart from the other conditions, the distance between M1 and M0 along PC1 was considerably smaller for donor 1 than for donors 2 and 3.
+
+I wanted to investigate whether these differences between donors also extended to individual genes. To do so, I compared gene expression in stimulated (**M1**) and unstimulated (**M0**) macrophages from each donor.
 
 ### How similar were the samples?
 
