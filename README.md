@@ -4,7 +4,7 @@ Two people can develop the same infection and experience very different symptoms
 
 One way to study differences in immune responses is to expose immune cells from different people to the same inflammatory signals under controlled laboratory conditions.
 
-I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and destroy invading microorganisms. Researchers exposed macrophages from three donors (one female and two male) to two signals they would encounter during a bacterial infection. One was a component of certain bacteria (LPS), and the other was a protein released by immune cells (IFN-γ).
+I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and destroy invading microorganisms. Researchers exposed macrophages from three donors (one female and two male) to two signals they would encounter during a bacterial infection. One was a component of gram-negative bacteria (LPS), and the other was a protein released by immune cells (IFN-γ).
 
 After 24 hours, the researchers measured RNA levels in stimulated and unstimulated cells from each donor. I used these measurements to identify genes that became more or less active in response to stimulation.
 
@@ -53,7 +53,7 @@ Since I identified these genes using data from the same three donors, it remains
 | Condition | Treatment |
 | --- | --- |
 | M0 | No additional stimulation |
-| M1 | Lipopolysaccharide (LPS) and IFN-γ |
+| M1 | Lipopolysaccharide (LPS) and interferon gamma (IFN-γ) |
 | M2 (IL10) | Interleukin-10 |
 | M2 (IL4) | Interleukin-4 |
 | TAM-like | Culture medium previously used to grow lung cancer cells |
@@ -171,9 +171,9 @@ I divided the observed count by the expected count to calculate **fold enrichmen
 
 ### Interferon gamma signaling
 
-One of the two inflammatory signals used in this study was [interferon gamma](https://doi.org/10.1038/s41577-018-0029-z), a protein that immune cells release to communicate with one another and coordinate their response to infection.
+One of the two inflammatory signals used in this study was [IFN-γ](https://doi.org/10.1038/s41577-018-0029-z), a protein that immune cells release to communicate with one another and coordinate their response to infection.
 
-I was particularly interested in whether genes involved in the response to interferon gamma were unusually common among the genes with higher expression in M1.
+I was particularly interested in whether genes involved in the response to IFN-γ were unusually common among the genes with higher expression in M1.
 
 Of the 624 genes included in this analysis, **29** belonged to the [interferon gamma signaling pathway](https://reactome.org/content/detail/R-HSA-877300), according to the Reactome database.
 
@@ -191,7 +191,7 @@ Genes involved in interferon gamma signaling were therefore **nearly nine times 
 
 ### How should we interpret this finding?
 
-This finding is consistent with the macrophages responding to interferon gamma. However, because the researchers added interferon gamma and lipopolysaccharide (LPS) together, I could not determine how much each signal contributed to the observed changes in gene expression.
+This finding is consistent with the macrophages responding to IFN-γ. However, because the researchers added IFN-γ and LPS together, I could not determine how much each signal contributed to the observed changes in gene expression.
 
 </details>
 </details>
