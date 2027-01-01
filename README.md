@@ -19,10 +19,6 @@ When I analyzed all three donors together, I found that *IRF4*, a gene involved 
 
 [See the RNA measurements for all three genes](figures/macrophage_donor_comparison.png)
 
-Interestingly, donor 1, whose cells showed the opposite direction of change for all 15 genes, was also the only female donor in the study.
-
-[Previous research](https://doi.org/10.3390/ijms26178670) has identified that estrogen may affect how macrophages respond to the exposure to LPS and IFN-γ. With only one female donor, however, I could not determine whether sex contributed to the differences observed here.
-
 ## How often did all three donors agree?
 
 Was *IRF4* an exception, or did the overall results conceal similar differences across many other genes?
@@ -30,6 +26,10 @@ Was *IRF4* an exception, or did the overall results conceal similar differences 
 The dataset contained RNA counts for 39,376 genes. I found evidence that stimulation more than doubled RNA levels for 720 genes and reduced them by more than half for 296 others.
 
 **For 999 of those 1,016 genes (98.3%), all three donors showed the same direction of change.** For 15 genes, including *IRF4*, donor 1 showed the opposite pattern. For the other two genes, donor 1 had zero counts in both conditions, so I couldn’t determine a direction.
+
+Interestingly, donor 1 was also the only female donor in the study. [Previous research](https://doi.org/10.3390/ijms26178670) has identified that estrogen may affect how macrophages respond to the exposure to LPS and IFN-γ. With only one female donor, however, I could not determine whether sex contributed to the differences observed here.
+
+Some of these differences were small. For example, donor 1’s normalized PTGS2 counts decreased by just 0.13%. I therefore considered the 15 genes candidates for further investigation.
 
 Since I identified these genes using data from the same three donors, it remains unclear how many would show the same direction of change in a fourth donor.
 
@@ -42,8 +42,6 @@ Since I identified these genes using data from the same three donors, it remains
 3. **Could biological sex play a role?** I would include similar numbers of male and female donors and investigate whether the 15 changes observed in donor 1 occur more frequently in either group.
 
 ## Results and methods
-
-</details>
 
 <details>
 <summary><strong>Study design and data sources</strong></summary>
@@ -140,7 +138,7 @@ I started with the 19,606 genes for which DESeq2 reported an adjusted P value. I
 | Higher in M1 | 720 | **624** |
 | Lower in M1 | 296 | **270** |
 
-For each pathway and gene ontology, I determined what percentage of the 16,073 matched genes belonged to it.
+For each pathway and Gene Ontology term, I calculated the percentage of the 16,073 matched genes associated with it.
 
 I then used [g:Profiler](https://biit.cs.ut.ee/gprofiler/) to test whether this percentage was significantly higher in either of the following groups, analyzed separately.
 
@@ -193,7 +191,6 @@ Genes involved in interferon gamma signaling were therefore **nearly nine times 
 
 This finding is consistent with the macrophages responding to IFN-γ. However, because the researchers added IFN-γ and LPS together, I could not determine how much each signal contributed to the observed changes in gene expression.
 
-</details>
 </details>
 
 ## Reproduce the analysis
