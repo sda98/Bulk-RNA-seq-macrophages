@@ -4,7 +4,7 @@ Two people can develop the same infection and experience very different symptoms
 
 One way to study differences in immune responses is to expose immune cells from different people to the same inflammatory signals under controlled laboratory conditions.
 
-I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and destroy invading microorganisms. Researchers exposed macrophages from three donors to two signals they would encounter during a bacterial infection. One was a component of certain bacteria, and the other was a protein released by immune cells.
+I reanalyzed [a study of human macrophages](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698), immune cells that help recognize and destroy invading microorganisms. Researchers exposed macrophages from three donors to two signals they would encounter during a bacterial infection. One was a component of certain bacteria (LPS), and the other was a protein released by immune cells (IFN-γ).
 
 After 24 hours, the researchers measured RNA levels in stimulated and unstimulated cells from each donor. I used these measurements to identify genes that became more or less active in response to stimulation.
 
