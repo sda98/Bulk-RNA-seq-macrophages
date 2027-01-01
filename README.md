@@ -1,4 +1,4 @@
-[README_from_what_would_I_test_next.md](https://github.com/user-attachments/files/37086670/README_from_what_would_I_test_next.md)# How differently do our immune cells respond to inflammation?
+## How differently do our immune cells respond to inflammation?
 
 Two people can develop the same infection and experience very different symptoms. Part of this difference comes from [how their immune systems respond](https://doi.org/10.1038/s41591-026-04483-7). Inflammation helps us fight infections, but an excessive inflammatory response can also [damage healthy tissues](https://doi.org/10.1007/s00018-013-1479-x).
 
