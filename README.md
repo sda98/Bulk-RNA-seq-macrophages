@@ -84,8 +84,6 @@ I used principal component analysis (PCA) to explore whether samples with simila
 
 I included all 15 samples and the 500 genes with the greatest variation in expression after variance stabilization.
 
-Each point represents one sample. Color identifies the experimental condition and shape identifies the donor.
-
 - **[PC1 and PC2](figures/PC1_vs_PC2.png)**
 
   Of the five experimental conditions, M1 showed the clearest separation from the others along PC1, which accounted for 55.3% of the variation.
