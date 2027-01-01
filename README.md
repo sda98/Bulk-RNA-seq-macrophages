@@ -29,7 +29,7 @@ The dataset contained RNA counts for 39,376 genes. I found evidence that stimula
 
 Since I identified these genes using data from the same three donors, it remains unclear how many would show the same direction of change in a fourth donor.
 
-[Uploading R## What would I test next?
+## What would I test next?
 
 1. **Test the same donors again.** Each donor contributed one sample per condition. Would fresh samples show the same 15 differences between donor 1 and the other two donors?
 
