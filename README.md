@@ -98,17 +98,6 @@ I focused on **M1** because it showed the clearest separation from the other fou
 
 I then compared M1 and M0 within each donor to determine how often the changes in gene activity observed across the group also occurred in each donor individually.
 
-### How similar were the samples?
-
-I used principal component analysis (PCA) to explore whether samples with similar patterns of gene activity came from the same donor or shared the same experimental condition.
-
-I included all 15 samples and the 500 genes with the greatest variation in expression after variance stabilization.
-
-Each point represents one sample. Color identifies the experimental condition and shape identifies the donor.
-
-- **[PC1 and PC2](figures/PC1_vs_PC2.png)** — M1 samples separated from the other four conditions along PC1, which accounted for 55.3% of the variation.
-- **[PC3 and PC4](figures/PC3_vs_PC4.png)** — Across all five conditions, donor 1 had higher PC3 scores than donors 2 and 3. PC3 accounted for 9.9% of the variation.
-
 ### Which genes contributed most to these differences?
 
 I examined the [gene loadings](figures/PC_loadings.png) to identify which genes contributed most to the position of samples along each axis. The figure shows the ten genes with the largest absolute loadings for each principal component.
