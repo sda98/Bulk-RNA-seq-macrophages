@@ -57,7 +57,7 @@ Genes in this pathway appeared **about nine times as often as expected**.
 
 Since the researchers added both signals together, I couldn’t tell how much of the change was due to interferon gamma alone.
 
-[Pathway results](figures/Pathways_M1_vs_M0.png) · [Gene Ontology results](figures/GO_M1_vs_M0.png)
+[Pathway Analysis results](figures/Pathways_M1_vs_M0.png) · [Gene Ontology results](figures/GO_M1_vs_M0.png)
 
 </details>
 
