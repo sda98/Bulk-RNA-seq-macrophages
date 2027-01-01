@@ -29,7 +29,7 @@ The dataset contained RNA counts for 39,376 genes. I found evidence that stimula
 
 Interestingly, donor 1 was also the only female donor in the study. [Previous research](https://doi.org/10.3390/ijms26178670) has identified that estrogen may affect how macrophages respond to the exposure to LPS and IFN-γ. With only one female donor, however, I could not determine whether sex contributed to the differences observed here.
 
-Some of these differences were small. For example, donor 1’s normalized PTGS2 counts decreased by just 0.13%. I therefore considered the 15 genes candidates for further investigation.
+Some of these differences were small. For example, donor 1’s normalized *PTGS2* counts decreased by just 0.13%. I therefore considered the 15 genes candidates for further investigation.
 
 Since I identified these genes using data from the same three donors, it remains unclear how many would show the same direction of change in a fourth donor.
 
