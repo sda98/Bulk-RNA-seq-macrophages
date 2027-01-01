@@ -35,7 +35,7 @@ For all 15 genes that differed in their direction of response, including *IRF4*,
 
 Each donor contributed only one sample per experimental condition. I would first repeat the experiment with fresh samples from the same donors to determine whether these differences persist over time.
 
-I would then extend the study to a larger group of donors to investigate how common these differences are and whether the same genes tend to respond together.
+I would then extend the study to a larger group of donors to investigate how common these differences are. For example, are donors whose *IRF4* activity decreases after stimulation more likely to exhibit any of the other 14 changes observed in donor 1?
 
 <details>
 <summary><strong>Which biological processes stood out?</strong></summary>
