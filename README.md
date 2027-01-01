@@ -21,7 +21,7 @@ When I analyzed all three donors together, I found that *IRF4*, a gene involved 
 
 Interestingly, donor 1, whose cells showed the opposite direction of change for all 15 genes, was also the only female donor in the study.
 
-[Previous research](https://doi.org/10.3390/ijms26178670) has identified that estrogen may affect how macrophages respond to the exposure to LPS and interferon gamma. With only one female donor, however, I could not determine whether sex contributed to the differences observed here.
+[Previous research](https://doi.org/10.3390/ijms26178670) has identified that estrogen may affect how macrophages respond to the exposure to LPS and IFN-γ. With only one female donor, however, I could not determine whether sex contributed to the differences observed here.
 
 ## How often did all three donors agree?
 
