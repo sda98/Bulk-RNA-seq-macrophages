@@ -64,18 +64,40 @@ Since the researchers added both signals together, I couldn’t tell how much of
 <details>
 <summary><strong>Study design and data sources</strong></summary>
 
-[Hoppstädter and colleagues](https://doi.org/10.1016/j.ebiom.2021.103578) studied **three donors under five conditions**, giving 15 samples in total. I matched the [NCBI read counts](data/GSE162698_raw_counts_GRCh38.p13_NCBI.tsv) to a [sample table](data/GSE162698_metadata.csv) I built from the [GEO records](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698).
+[Hoppstädter and colleagues](https://doi.org/10.1016/j.ebiom.2021.103578) studied macrophages from three donors under five experimental conditions, giving 15 samples in total.
 
-I compared two conditions for each donor.
+| Condition | Treatment |
+| --- | --- |
+| M0 | No additional stimulation |
+| M1 | Lipopolysaccharide (LPS) and interferon gamma |
+| M2 (IL10) | Interleukin-10 |
+| M2 (IL4) | Interleukin-4 |
+| TAM-like | Culture medium previously used to grow lung cancer cells |
 
-- **M0** macrophages received neither signal.
-- **M1** macrophages were exposed to lipopolysaccharide (LPS) and interferon gamma for 24 hours.
+The researchers measured RNA levels after 24 hours.
 
-### Comparing samples
+I focused on **M1 and M0** because this comparison allowed me to examine how exposure to the two inflammatory signals changed gene activity relative to unstimulated cells from the same donor.
 
-I used principal component analysis to see how samples grouped by donor and condition. I included the 500 most variable genes after variance stabilization.
+I matched the [NCBI read counts](data/GSE162698_raw_counts_GRCh38.p13_NCBI.tsv) to a [sample table](data/GSE162698_metadata.csv) I built from the [GEO records](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698).
 
-[PC1 and PC2](figures/PC1_vs_PC2.png) · [PC3 and PC4](figures/PC3_vs_PC4.png) · [Gene loadings](figures/PC_loadings.png)
+### How similar were the samples?
+
+I used principal component analysis (PCA) to explore whether samples with similar patterns of gene activity came from the same donor or shared the same experimental condition.
+
+I included all 15 samples and the 500 genes with the greatest variation in expression after variance stabilization.
+
+Each point represents one sample. Color identifies the experimental condition and shape identifies the donor.
+
+- **[PC1 and PC2](figures/PC1_vs_PC2.png)** — M1 samples separated from the other four conditions along PC1, which accounted for 55.3% of the variation.
+- **[PC3 and PC4](figures/PC3_vs_PC4.png)** — Across all five conditions, donor 1 had higher PC3 scores than donors 2 and 3. PC3 accounted for 9.9% of the variation.
+
+### Which genes contributed most to these differences?
+
+I examined the [gene loadings](figures/PC_loadings.png) to identify which genes contributed most to the position of samples along each axis. The figure shows the ten genes with the largest absolute loadings for each principal component.
+
+For example, the two highest-ranking genes on PC3 were [*XIST*](https://www.ncbi.nlm.nih.gov/gene/7503) and [*KDM5D*](https://www.ncbi.nlm.nih.gov/gene/8284), located on the X and Y chromosomes, respectively.
+
+The original study included one female donor (donor 1) and two male donors (donors 2 and 3). With only three donors, I could not determine how much of the observed variation was associated with sex.
 
 </details>
 
