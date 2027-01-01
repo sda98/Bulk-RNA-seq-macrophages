@@ -76,7 +76,11 @@ Since the researchers added both signals together, I couldn’t tell how much of
 
 The researchers measured RNA levels after 24 hours.
 
-I focused on **M1 and M0** because this comparison allowed me to examine how exposure to the two inflammatory signals changed gene activity relative to unstimulated cells from the same donor.
+Of the five experimental conditions, **M1** showed the clearest separation from the others along PC1. However, the distance between M1 and M0 samples along this axis was considerably smaller for donor 1 than for donors 2 and 3.
+
+I wanted to investigate whether these differences between donors also extended to individual genes. Did the genes that became more active in some donors become less active in others?
+
+To answer this question, I compared gene expression in stimulated (**M1**) and unstimulated (**M0**) macrophages from each donor.
 
 I matched the [NCBI read counts](data/GSE162698_raw_counts_GRCh38.p13_NCBI.tsv) to a [sample table](data/GSE162698_metadata.csv) I built from the [GEO records](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE162698).
 
