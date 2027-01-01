@@ -100,7 +100,7 @@ I then compared M1 and M0 within each donor to determine how often the changes i
 
 ### Which genes contributed most to these differences?
 
-I examined the [gene loadings](figures/PC_loadings.png) to identify which genes contributed most to the position of samples along each axis. The figure shows the ten genes with the largest absolute loadings for each principal component.
+I examined the [gene loadings](figures/PC_loadings.png) to identify which genes contributed most to the position of samples along each PC axis. The figure shows the ten genes with the largest absolute loadings for each principal component.
 
 For example, the two highest-ranking genes on PC3 were [*XIST*](https://www.ncbi.nlm.nih.gov/gene/7503) and [*KDM5D*](https://www.ncbi.nlm.nih.gov/gene/8284), located on the X and Y chromosomes, respectively.
 
